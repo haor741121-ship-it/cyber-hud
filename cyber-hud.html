@@ -15,36 +15,36 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
 .hud{width:100%;height:100%;padding:10px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;justify-content:space-between}
 .top,.bot{display:flex;justify-content:space-between;align-items:center;letter-spacing:1px}
-.top{border-bottom:1px solid rgba(0,240,255,.25);padding-bottom:5px;font-size:11px}
+.top{border-bottom:1px solid rgba(0,240,255,.25);padding-bottom:5px;font-size:12px}
 .bot{font-size:10px;color:var(--m)}
 .tag{color:var(--c);text-shadow:0 0 8px var(--cg);display:flex;align-items:center}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px;box-shadow:0 0 8px var(--c);animation:p 2s infinite}
 .main{flex:1;min-height:0;display:flex;justify-content:space-between;padding:8px 0}
-.clk{width:56%;border:1px solid rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);padding:10px 14px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.clk{width:56%;border:1px solid rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);padding:12px 16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
 .side{width:42%;display:flex;flex-direction:column;justify-content:space-between}
-.box{height:48%;border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.lbl,.hdr{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;white-space:nowrap}
-.lbl{color:var(--m);margin-bottom:4px}.hdr{color:var(--c)}
+.box{height:48%;border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.lbl,.hdr{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;white-space:nowrap}
+.lbl{color:var(--m);margin-bottom:6px}.hdr{color:var(--c)}
 .trow{display:flex;align-items:baseline;cursor:pointer}
-#tm{font-family:'Orbitron',monospace;font-size:clamp(34px,7.2vw,68px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 16px var(--ag)}
+#tm{font-family:'Orbitron',monospace;font-size:clamp(42px,9vw,86px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
 .sbox{display:flex;flex-direction:column;margin-left:8px}
-#ap{font-size:11px;font-weight:700;color:var(--c)}
-#sc{font-family:'Orbitron',monospace;font-size:clamp(15px,2.5vw,22px);color:var(--c);text-shadow:0 0 8px var(--cg)}
-.pw{margin-top:10px}.pi{display:flex;justify-content:space-between;font-size:10px;color:var(--m);margin-bottom:4px}
+#ap{font-size:12px;font-weight:700;color:var(--c)}
+#sc{font-family:'Orbitron',monospace;font-size:clamp(18px,3vw,28px);color:var(--c);text-shadow:0 0 8px var(--cg)}
+.pw{margin-top:12px}.pi{display:flex;justify-content:space-between;font-size:10px;color:var(--m);margin-bottom:4px}
 .pb{width:100%;height:4px;background:rgba(255,255,255,.12)}
 #bar{height:100%;width:50%;background:linear-gradient(90deg,var(--c),var(--a))}
 .wm{display:flex;align-items:baseline;justify-content:space-between}
-#tp{font-family:'Orbitron',monospace;font-size:clamp(20px,3.6vw,30px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
-.wmeta{text-align:right;font-size:11px;line-height:1.35;white-space:nowrap}
-#wd{color:var(--a);font-weight:700}#hm{color:var(--m);font-size:10px}
-.mr{display:flex;justify-content:space-between;font-size:11px;white-space:nowrap}
+#tp{font-family:'Orbitron',monospace;font-size:clamp(26px,4.5vw,40px);font-weight:800;color:var(--c);text-shadow:0 0 12px var(--cg);white-space:nowrap}
+.wmeta{text-align:right;font-size:12px;line-height:1.4;white-space:nowrap}
+#wd{color:var(--a);font-weight:700}#hm{color:var(--m);font-size:11px}
+.mr{display:flex;justify-content:space-between;font-size:clamp(11px,1.6vw,14px);white-space:nowrap}
 .mn{color:var(--m);font-weight:700}.on{color:var(--c);font-weight:700}.wt{color:var(--a);font-weight:700}
-#cd{font-size:10px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:3px;text-align:right;white-space:nowrap}
+#cd{font-size:11px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:4px;text-align:right;white-space:nowrap}
 @media (orientation:portrait){
   .main{flex-direction:column}
   .clk{width:100%;height:42%;margin-bottom:8px}
   .side{width:100%;height:56%}
-  #tm{font-size:13vw}
+  #tm{font-size:14vw}
 }
 @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
 </style>
@@ -77,7 +77,7 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
       </div>
     </aside>
   </main>
-  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V2.9 FIXED</span></footer>
+  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.0 DUAL</span></footer>
 </div>
 <script>
 function $(id){return document.getElementById(id)}
@@ -119,17 +119,28 @@ var wm={0:'晴朗',1:'大致晴朗',2:'多雲時晴',3:'陰天',45:'有霧',51:'
 function getW(){
   $('ws').textContent='SYNC...';
   fetch('https://api.open-meteo.com/v1/forecast?latitude=22.9999&longitude=120.2269¤t=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FTaipei')
-  .then(function(r){return r.json()})
-  .then(function(data){
-    var c=data.current;
-    $('tp').textContent=c.temperature_2m.toFixed(1)+'°C';
+  .then(function(r){if(!r.ok)throw new Error('OM');return r.json()})
+  .then(function(d){
+    var c=d.current;
+    $('tp').textContent=Number(c.temperature_2m).toFixed(1)+'°C';
     $('hm').textContent='濕度 '+c.relative_humidity_2m+'%';
     $('wd').textContent=wm[c.weather_code]||'多雲';
     $('ws').textContent='LIVE';
   })
-  .catch(function(e){
-    $('wd').textContent='連線失敗';
-    $('ws').textContent='OFFLINE';
+  .catch(function(){
+    fetch('https://wttr.in/Tainan?format=j1')
+    .then(function(r){if(!r.ok)throw new Error('WT');return r.json()})
+    .then(function(d){
+      var c=d.current_condition[0];
+      $('tp').textContent=Number(c.temp_C).toFixed(1)+'°C';
+      $('hm').textContent='濕度 '+c.humidity+'%';
+      $('wd').textContent=(c.weatherDesc&&c.weatherDesc[0])?c.weatherDesc[0].value:'台南氣象';
+      $('ws').textContent='LIVE-B';
+    })
+    .catch(function(){
+      $('wd').textContent='網路被擋/離線';
+      $('ws').textContent='OFFLINE';
+    });
   });
 }
 setInterval(function(){
