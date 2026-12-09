@@ -9,7 +9,7 @@
 <title>CYBER HUD</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--m:#6e7a85}
+:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--r:#ff5252;--m:#7a8894}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'JetBrains Mono',monospace;overflow:hidden}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
@@ -22,31 +22,40 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 .tr{display:flex;align-items:center;gap:12px}
 #bat{color:var(--c);font-weight:700;font-size:11px}
 .main{flex:1;min-height:0;display:flex;justify-content:space-between;padding:8px 0}
-.clk{width:52%;border:1px solid rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);padding:12px 16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-.side{width:46%;display:flex;flex-direction:column;justify-content:space-between}
+.clk{width:50%;border:1px solid rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);padding:12px 16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.side{width:48%;display:flex;flex-direction:column;justify-content:space-between}
 .box{border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.wbox{height:39%}.mbox{height:58%}
+.wbox{height:43%}.mbox{height:54%}
 .lbl,.hdr{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;white-space:nowrap}
 .lbl{color:var(--m);margin-bottom:6px}.hdr{color:var(--c)}
 .trow{display:flex;align-items:baseline;cursor:pointer}
-#tm{font-family:'Orbitron',monospace;font-size:clamp(38px,8vw,80px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
+#tm{font-family:'Orbitron',monospace;font-size:clamp(38px,8vw,78px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
 .sbox{display:flex;flex-direction:column;margin-left:8px}
 #ap{font-size:11px;font-weight:700;color:var(--c)}
-#sc{font-family:'Orbitron',monospace;font-size:clamp(16px,2.8vw,26px);color:var(--c);text-shadow:0 0 8px var(--cg)}
+#sc{font-family:'Orbitron',monospace;font-size:clamp(16px,2.8vw,24px);color:var(--c);text-shadow:0 0 8px var(--cg)}
 .pw{margin-top:12px}.pi{display:flex;justify-content:space-between;font-size:10px;color:var(--m);margin-bottom:4px}
 .pb{width:100%;height:4px;background:rgba(255,255,255,.12)}
 #bar{height:100%;width:50%;background:linear-gradient(90deg,var(--c),var(--a))}
-.wm{display:flex;align-items:baseline;justify-content:space-between}
-#tp{font-family:'Orbitron',monospace;font-size:clamp(22px,4vw,36px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
-.wmeta{text-align:right;font-size:11px;line-height:1.4;white-space:nowrap}
-#wd{color:var(--a);font-weight:700}#hm{color:var(--m);font-size:10px}
-.mr{display:flex;justify-content:space-between;font-size:11px;white-space:nowrap}
-.mn{color:var(--m);font-weight:700}.on{color:var(--c);font-weight:700}.wt{color:var(--a);font-weight:700}
-.tv-wrap{height:44px;overflow:hidden;border-top:1px solid rgba(0,240,255,.15);border-bottom:1px solid rgba(0,240,255,.15);margin:3px 0}
-#cd{font-size:10px;color:var(--a);text-align:right;white-space:nowrap}
+.wm{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+#tp{font-family:'Orbitron',monospace;font-size:clamp(24px,4.2vw,38px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
+#wd{font-size:clamp(13px,2vw,18px);color:var(--a);font-weight:700;text-align:right;white-space:nowrap}
+.wsub{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,240,255,.22);padding-top:5px;font-size:clamp(13px,2.1vw,18px);font-weight:700;white-space:nowrap}
+.wsub span{color:#d8f8ff}.wsub b{color:var(--a);font-family:'Orbitron',monospace;margin-left:4px}
+.slist{display:flex;flex-direction:column;justify-content:center;gap:4px;flex:1}
+.sr{display:flex;justify-content:space-between;align-items:center;font-size:clamp(12px,1.7vw,15px);white-space:nowrap}
+.sl{display:flex;align-items:center;gap:6px}
+.sn{color:#cfd8dc;font-weight:700}
+.st{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:700}
+.st-on{background:rgba(0,240,255,.18);color:var(--c);border:1px solid rgba(0,240,255,.4)}
+.st-wt{background:rgba(255,159,26,.14);color:var(--a);border:1px solid rgba(255,159,26,.35)}
+.sp{font-family:'Orbitron',monospace;font-weight:700;font-size:clamp(12px,1.7vw,15px)}
+.up{color:var(--r);text-shadow:0 0 6px rgba(255,82,82,.45)}
+.dn{color:var(--c);text-shadow:0 0 6px var(--cg)}
+.fl{color:#cfd8dc}
+#cd{font-size:10px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:3px;text-align:right;white-space:nowrap}
 @media (orientation:portrait){
-  .main{flex-direction:column}.clk{width:100%;height:36%;margin-bottom:8px}
-  .side{width:100%;height:62%}#tm{font-size:13vw}
+  .main{flex-direction:column}.clk{width:100%;height:34%;margin-bottom:8px}
+  .side{width:100%;height:64%}#tm{font-size:13vw}
 }
 @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
 </style>
@@ -67,48 +76,33 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
     <aside class="side">
       <div class="box wbox" id="wb">
         <div class="hdr"><span>ENV // 台南氣象</span><span id="ws">LIVE</span></div>
-        <div class="wm"><div id="tp">--.-°C</div><div class="wmeta"><div id="wd">連線中...</div><div id="hm">濕度 --% ｜ 降雨 --%</div></div></div>
-      </div>
-      <div class="box mbox">
-        <div class="hdr"><span>MKT // 台美股盤勢</span><span>TW / US</span></div>
-        <div>
-          <div class="mr"><span class="mn">台股 TWSE</span><span id="tw">--</span></div>
-          <div class="mr"><span class="mn">美股 NASDAQ</span><span id="us">--</span></div>
+        <div class="wm"><div id="tp">--.-°C</div><div id="wd">連線中...</div></div>
+        <div class="wsub">
+          <span>濕度<b id="hm">--%</b></span>
+          <span>降雨<b id="rn">--%</b></span>
         </div>
-        <div class="tv-wrap">
-          <div class="tradingview-widget-container">
-            <div class="tradingview-widget-container__widget"></div>
-            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
-            {
-              "symbols": [
-                {"description": "那斯達克100", "proName": "FOREXCOM:NSXUSD"},
-                {"description": "標普500", "proName": "FOREXCOM:SPXUSD"},
-                {"description": "台積電ADR", "proName": "NYSE:TSM"},
-                {"description": "台灣指數ETF", "proName": "AMEX:EWT"},
-                {"description": "輝達NVDA", "proName": "NASDAQ:NVDA"}
-              ],
-              "showSymbolLogo": false,
-              "isTransparent": true,
-              "displayMode": "compact",
-              "colorTheme": "dark",
-              "locale": "zh_TW"
-            }
-            </script>
-          </div>
+      </div>
+      <div class="box mbox" id="mb">
+        <div class="hdr"><span>MKT // 台美股即時報價</span><span id="ms">SYNC...</span></div>
+        <div class="slist">
+          <div class="sr"><div class="sl"><span class="sn">台股加權</span><span id="tw_s" class="st st-wt">--</span></div><span id="q_tw" class="sp fl">讀取中...</span></div>
+          <div class="sr"><div class="sl"><span class="sn">美股那指</span><span id="us_s" class="st st-wt">--</span></div><span id="q_us" class="sp fl">讀取中...</span></div>
+          <div class="sr"><div class="sl"><span class="sn">美股標普</span></div><span id="q_sp" class="sp fl">讀取中...</span></div>
         </div>
         <div id="cd">NEXT BELL: --:--:--</div>
       </div>
     </aside>
   </main>
-  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.2 LIVE</span></footer>
+  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.3 FIXED</span></footer>
 </div>
 <script>
 function $(id){return document.getElementById(id)}
 function p2(n){return n<10?'0'+n:''+n}
 var h24=true,di=0,lv=[0,0.4,0.7],lb=['100%','60%','30%'];
 document.body.onclick=function(e){
-  if(e.target.closest&&(e.target.closest('#ct')||e.target.closest('.tv-wrap')))return;
+  if(e.target.closest&&e.target.closest('#ct'))return;
   if(e.target.closest&&e.target.closest('#wb')){getW();return}
+  if(e.target.closest&&e.target.closest('#mb')){getS();return}
   di=(di+1)%3;$('dim').style.opacity=lv[di];$('dh').textContent='BRIGHT: '+lb[di];
 };
 $('ct').onclick=function(e){e.stopPropagation();h24=!h24;tick()};
@@ -122,15 +116,14 @@ function tick(){
   $('sc').textContent=p2(n.getSeconds());
   var pc=((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/864).toFixed(1)+'%';
   $('bar').style.width=pc;$('pct').textContent=pc;
-  function setM(id,t,o){$(id).textContent=t;$(id).className=o?'on':'wt'}
-  if(d===0||d===6)setM('tw','週末休市',false);
-  else if(m>=540&&m<=810)setM('tw','盤中交易中',true);
-  else if(m>=510&&m<540)setM('tw','盤前試撮',false);
-  else setM('tw','已收盤',false);
+  function setSt(id,t,on){$(id).textContent=t;$(id).className='st '+(on?'st-on':'st-wt')}
+  if(d===0||d===6)setSt('tw_s','休市',false);
+  else if(m>=540&&m<=810)setSt('tw_s','盤中',true);
+  else setSt('tw_s','收盤',false);
   var usw=(d===6&&m>=300)||d===0||(d===1&&m<1350);
-  if(usw)setM('us','週末休市',false);
-  else if(m>=1350||m<300)setM('us','美股盤中',true);
-  else setM('us','盤前/盤後',false);
+  if(usw)setSt('us_s','休市',false);
+  else if(m>=1350||m<300)setSt('us_s','盤中',true);
+  else setSt('us_s','收盤',false);
   var tg=new Date(n.getTime()),tx='距台股開盤';
   if(m<540)tg.setHours(9,0,0,0);
   else if(m<1350){tg.setHours(22,30,0,0);tx='距美股開盤'}
@@ -145,6 +138,7 @@ if(navigator.getBattery){
   }).catch(function(){});
 }
 var wm={0:'晴朗',1:'大致晴朗',2:'多雲時晴',3:'陰天',45:'有霧',51:'微雨',53:'小雨',61:'陣雨',63:'中雨',65:'大雨',80:'短暫陣雨',95:'雷陣雨'};
+var enZh={'Patchy rain nearby':'局部零星雨','Partly cloudy':'多雲時晴','Clear':'晴朗','Sunny':'晴朗','Overcast':'陰天','Cloudy':'多雲','Light rain':'小雨','Moderate rain':'中雨','Heavy rain':'大雨','Light drizzle':'微雨','Mist':'薄霧','Fog':'有霧'};
 function getW(){
   $('ws').textContent='SYNC...';
   fetch('https://api.open-meteo.com/v1/forecast?latitude=22.9999&longitude=120.2269¤t=temperature_2m,relative_humidity_2m,weather_code&daily=precipitation_probability_max&forecast_days=1&timezone=Asia%2FTaipei')
@@ -152,25 +146,66 @@ function getW(){
   .then(function(d){
     var c=d.current,rn=(d.daily&&d.daily.precipitation_probability_max)?d.daily.precipitation_probability_max[0]:'--';
     $('tp').textContent=Number(c.temperature_2m).toFixed(1)+'°C';
-    $('hm').textContent='濕度 '+c.relative_humidity_2m+'% ｜ 降雨 '+rn+'%';
+    $('hm').textContent=c.relative_humidity_2m+'%';
+    $('rn').textContent=rn+'%';
     $('wd').textContent=wm[c.weather_code]||'多雲';$('ws').textContent='LIVE';
   }).catch(function(){
     fetch('https://wttr.in/Tainan?format=j1&lang=zh-tw').then(function(r){return r.json()}).then(function(d){
       var c=d.current_condition[0],hr=d.weather&&d.weather[0]&&d.weather[0].hourly;
       var sl=hr?hr[Math.min(hr.length-1,Math.floor(new Date().getHours()/3))]:null;
       var rn=sl?sl.chanceofrain:'--';
-      var ds=(c['lang_zh-tw']&&c['lang_zh-tw'][0]&&c['lang_zh-tw'][0].value)||((c.weatherDesc&&c.weatherDesc[0])?c.weatherDesc[0].value:'台南氣象');
+      var raw=(c.weatherDesc&&c.weatherDesc[0])?c.weatherDesc[0].value:'';
+      var zh=(c['lang_zh-tw']&&c['lang_zh-tw'][0]&&c['lang_zh-tw'][0].value)||enZh[raw]||raw||'台南氣象';
       $('tp').textContent=Number(c.temp_C).toFixed(1)+'°C';
-      $('hm').textContent='濕度 '+c.humidity+'% ｜ 降雨 '+rn+'%';
-      $('wd').textContent=ds;$('ws').textContent='LIVE-B';
+      $('hm').textContent=c.humidity+'%';
+      $('rn').textContent=rn+'%';
+      $('wd').textContent=zh;$('ws').textContent='LIVE-B';
     }).catch(function(){$('wd').textContent='離線';$('ws').textContent='OFFLINE'});
+  });
+}
+function paintQ(id,price,pct){
+  var el=$(id),p=Number(price),c=Number(pct);
+  if(isNaN(p))return;
+  var sg=c>=0?'+':'';
+  el.textContent=Math.round(p).toLocaleString()+' ('+sg+c.toFixed(2)+'%)';
+  el.className='sp '+(c>0?'up':(c<0?'dn':'fl'));
+}
+function getTwseBackup(){
+  fetch('https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK')
+  .then(function(r){return r.json()})
+  .then(function(arr){
+    var last=arr[arr.length-1];
+    var p=Number(String(last.TAIEX).replace(/,/g,''));
+    var ch=Number(String(last.Change).replace(/,/g,''));
+    var pct=(p-ch)?(ch/(p-ch)*100):0;
+    paintQ('q_tw',p,pct);
+    $('ms').textContent='TWSE';
+  }).catch(function(){$('q_tw').textContent='待更新'});
+}
+function getS(){
+  $('ms').textContent='SYNC...';
+  fetch('https://ws.api.cnyes.com/ws/api/v1/quote/quotes/TWS:TSE01:INDEX,USI:IXIC:INDEX,USI:SPX:INDEX')
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(res){
+    var list=res.data||[],ok=false;
+    for(var i=0;i<list.length;i++){
+      var it=list[i],sym=it['0'];
+      if(sym==='TWS:TSE01:INDEX'){paintQ('q_tw',it['6'],it['56']);ok=true}
+      if(sym==='USI:IXIC:INDEX'){paintQ('q_us',it['6'],it['56']);ok=true}
+      if(sym==='USI:SPX:INDEX'){paintQ('q_sp',it['6'],it['56']);ok=true}
+    }
+    $('ms').textContent=ok?'LIVE':'RETRY';
+    if(!ok)getTwseBackup();
+  }).catch(function(){
+    $('ms').textContent='BACKUP';
+    getTwseBackup();
   });
 }
 setInterval(function(){
   var dx=Math.floor(Math.random()*5)-2,dy=Math.floor(Math.random()*5)-2;
   $('root').style.transform='translate('+dx+'px,'+dy+'px)';
 },60000);
-tick();setInterval(tick,1000);getW();setInterval(getW,900000);
+tick();setInterval(tick,1000);getW();setInterval(getW,900000);getS();setInterval(getS,60000);
 </script>
 </body>
 </html>
