@@ -9,42 +9,46 @@
 <title>CYBER HUD</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--m:#6e7a85}
+:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--r:#ff5252;--m:#6e7a85}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'JetBrains Mono',monospace;overflow:hidden}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
 .hud{width:100%;height:100%;padding:10px 16px;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));display:flex;flex-direction:column;justify-content:space-between}
 .top,.bot{display:flex;justify-content:space-between;align-items:center;letter-spacing:1px}
-.top{border-bottom:1px solid rgba(0,240,255,.25);padding-bottom:5px;font-size:12px}
+.top{border-bottom:1px solid rgba(0,240,255,.25);padding-bottom:5px;font-size:11px}
 .bot{font-size:10px;color:var(--m)}
 .tag{color:var(--c);text-shadow:0 0 8px var(--cg);display:flex;align-items:center}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px;box-shadow:0 0 8px var(--c);animation:p 2s infinite}
+.tr{display:flex;align-items:center;gap:12px}
+#bat{color:var(--c);font-weight:700;font-size:11px}
 .main{flex:1;min-height:0;display:flex;justify-content:space-between;padding:8px 0}
-.clk{width:56%;border:1px solid rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);padding:12px 16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-.side{width:42%;display:flex;flex-direction:column;justify-content:space-between}
-.box{height:48%;border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.lbl,.hdr{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;white-space:nowrap}
+.clk{width:54%;border:1px solid rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);padding:12px 16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.side{width:44%;display:flex;flex-direction:column;justify-content:space-between}
+.box{border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.wbox{height:41%}.mbox{height:55%}
+.lbl,.hdr{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;white-space:nowrap}
 .lbl{color:var(--m);margin-bottom:6px}.hdr{color:var(--c)}
 .trow{display:flex;align-items:baseline;cursor:pointer}
-#tm{font-family:'Orbitron',monospace;font-size:clamp(42px,9vw,86px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
+#tm{font-family:'Orbitron',monospace;font-size:clamp(40px,8.5vw,82px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
 .sbox{display:flex;flex-direction:column;margin-left:8px}
-#ap{font-size:12px;font-weight:700;color:var(--c)}
-#sc{font-family:'Orbitron',monospace;font-size:clamp(18px,3vw,28px);color:var(--c);text-shadow:0 0 8px var(--cg)}
+#ap{font-size:11px;font-weight:700;color:var(--c)}
+#sc{font-family:'Orbitron',monospace;font-size:clamp(16px,2.8vw,26px);color:var(--c);text-shadow:0 0 8px var(--cg)}
 .pw{margin-top:12px}.pi{display:flex;justify-content:space-between;font-size:10px;color:var(--m);margin-bottom:4px}
 .pb{width:100%;height:4px;background:rgba(255,255,255,.12)}
 #bar{height:100%;width:50%;background:linear-gradient(90deg,var(--c),var(--a))}
 .wm{display:flex;align-items:baseline;justify-content:space-between}
-#tp{font-family:'Orbitron',monospace;font-size:clamp(26px,4.5vw,40px);font-weight:800;color:var(--c);text-shadow:0 0 12px var(--cg);white-space:nowrap}
-.wmeta{text-align:right;font-size:12px;line-height:1.4;white-space:nowrap}
-#wd{color:var(--a);font-weight:700}#hm{color:var(--m);font-size:11px}
-.mr{display:flex;justify-content:space-between;font-size:clamp(11px,1.6vw,14px);white-space:nowrap}
-.mn{color:var(--m);font-weight:700}.on{color:var(--c);font-weight:700}.wt{color:var(--a);font-weight:700}
-#cd{font-size:11px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:4px;text-align:right;white-space:nowrap}
+#tp{font-family:'Orbitron',monospace;font-size:clamp(22px,4vw,36px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
+.wmeta{text-align:right;font-size:11px;line-height:1.35;white-space:nowrap}
+#wd{color:var(--a);font-weight:700}#hm{color:var(--m);font-size:10px}
+.slist{display:flex;flex-direction:column;gap:3px;margin:2px 0}
+.sr{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(11px,1.5vw,13px);white-space:nowrap}
+.sn{color:var(--m);font-weight:700}.sp{font-weight:700;color:#fff}
+.up{color:var(--r);text-shadow:0 0 6px rgba(255,82,82,.45);font-weight:700}
+.dn{color:var(--c);text-shadow:0 0 6px var(--cg);font-weight:700}
+#cd{font-size:10px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:3px;text-align:right;white-space:nowrap}
 @media (orientation:portrait){
-  .main{flex-direction:column}
-  .clk{width:100%;height:42%;margin-bottom:8px}
-  .side{width:100%;height:56%}
-  #tm{font-size:14vw}
+  .main{flex-direction:column}.clk{width:100%;height:38%;margin-bottom:8px}
+  .side{width:100%;height:60%}#tm{font-size:13vw}
 }
 @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
 </style>
@@ -54,7 +58,7 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 <div class="hud" id="root">
   <header class="top">
     <div class="tag"><span class="dot"></span>CYBER-DECK // TAINAN</div>
-    <div id="dt" style="font-weight:700">----.--.-- ---</div>
+    <div class="tr"><span id="bat">IOS PWR</span><span id="dt" style="font-weight:700">----.--.-- ---</span></div>
   </header>
   <main class="main">
     <section class="clk">
@@ -63,21 +67,22 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
       <div class="pw"><div class="pi"><span>DAY PROGRESS</span><span id="pct">0%</span></div><div class="pb"><div id="bar"></div></div></div>
     </section>
     <aside class="side">
-      <div class="box" id="wb">
+      <div class="box wbox" id="wb">
         <div class="hdr"><span>ENV // 台南氣象</span><span id="ws">LIVE</span></div>
         <div class="wm"><div id="tp">--.-°C</div><div class="wmeta"><div id="wd">連線中...</div><div id="hm">濕度 --%</div></div></div>
       </div>
-      <div class="box">
-        <div class="hdr"><span>MKT // 台美股盤勢</span><span>TW / US</span></div>
-        <div>
-          <div class="mr"><span class="mn">台股 TWSE</span><span id="tw">--</span></div>
-          <div class="mr"><span class="mn">美股 NASDAQ</span><span id="us">--</span></div>
+      <div class="box mbox" id="mb">
+        <div class="hdr"><span>MKT // 即時報價</span><span id="ms">SYNC...</span></div>
+        <div class="slist">
+          <div class="sr"><span class="sn">加權 TWII</span><span id="q_tw" class="sp">讀取中...</span></div>
+          <div class="sr"><span class="sn">那指 IXIC</span><span id="q_us" class="sp">讀取中...</span></div>
+          <div class="sr"><span class="sn">台積 2330</span><span id="q_tsm" class="sp">讀取中...</span></div>
         </div>
         <div id="cd">NEXT BELL: --:--:--</div>
       </div>
     </aside>
   </main>
-  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.0 DUAL</span></footer>
+  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.1 QUOTE</span></footer>
 </div>
 <script>
 function $(id){return document.getElementById(id)}
@@ -86,6 +91,7 @@ var h24=true,di=0,lv=[0,0.4,0.7],lb=['100%','60%','30%'];
 document.body.onclick=function(e){
   if(e.target.closest&&e.target.closest('#ct'))return;
   if(e.target.closest&&e.target.closest('#wb')){getW();return}
+  if(e.target.closest&&e.target.closest('#mb')){getS();return}
   di=(di+1)%3;$('dim').style.opacity=lv[di];$('dh').textContent='BRIGHT: '+lb[di];
 };
 $('ct').onclick=function(e){e.stopPropagation();h24=!h24;tick()};
@@ -99,15 +105,6 @@ function tick(){
   $('sc').textContent=p2(n.getSeconds());
   var pc=((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/864).toFixed(1)+'%';
   $('bar').style.width=pc;$('pct').textContent=pc;
-  function setM(id,t,o){$(id).textContent=t;$(id).className=o?'on':'wt'}
-  if(d===0||d===6)setM('tw','週末休市',false);
-  else if(m>=540&&m<=810)setM('tw','盤中交易中',true);
-  else if(m>=510&&m<540)setM('tw','盤前試撮',false);
-  else setM('tw','已收盤',false);
-  var usw=(d===6&&m>=300)||d===0||(d===1&&m<1350);
-  if(usw)setM('us','週末休市',false);
-  else if(m>=1350||m<300)setM('us','美股盤中',true);
-  else setM('us','盤前/盤後',false);
   var tg=new Date(n.getTime()),tx='距台股開盤';
   if(m<540)tg.setHours(9,0,0,0);
   else if(m<1350){tg.setHours(22,30,0,0);tx='距美股開盤'}
@@ -115,39 +112,57 @@ function tick(){
   var df=Math.max(0,Math.floor((tg-n)/1000));
   $('cd').textContent=tx+' '+p2(Math.floor(df/3600))+':'+p2(Math.floor(df%3600/60))+':'+p2(df%60);
 }
+if(navigator.getBattery){
+  navigator.getBattery().then(function(b){
+    function ub(){$('bat').textContent=(b.charging?'⚡':'BAT ')+Math.round(b.level*100)+'%'}
+    ub();b.onlevelchange=ub;b.onchargingchange=ub;
+  }).catch(function(){});
+}
 var wm={0:'晴朗',1:'大致晴朗',2:'多雲時晴',3:'陰天',45:'有霧',51:'微雨',53:'小雨',61:'陣雨',63:'中雨',65:'大雨',80:'短暫陣雨',95:'雷陣雨'};
 function getW(){
   $('ws').textContent='SYNC...';
   fetch('https://api.open-meteo.com/v1/forecast?latitude=22.9999&longitude=120.2269¤t=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FTaipei')
-  .then(function(r){if(!r.ok)throw new Error('OM');return r.json()})
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(d){
     var c=d.current;
     $('tp').textContent=Number(c.temperature_2m).toFixed(1)+'°C';
     $('hm').textContent='濕度 '+c.relative_humidity_2m+'%';
-    $('wd').textContent=wm[c.weather_code]||'多雲';
-    $('ws').textContent='LIVE';
-  })
-  .catch(function(){
-    fetch('https://wttr.in/Tainan?format=j1')
-    .then(function(r){if(!r.ok)throw new Error('WT');return r.json()})
-    .then(function(d){
+    $('wd').textContent=wm[c.weather_code]||'多雲';$('ws').textContent='LIVE';
+  }).catch(function(){
+    fetch('https://wttr.in/Tainan?format=j1').then(function(r){return r.json()}).then(function(d){
       var c=d.current_condition[0];
       $('tp').textContent=Number(c.temp_C).toFixed(1)+'°C';
       $('hm').textContent='濕度 '+c.humidity+'%';
-      $('wd').textContent=(c.weatherDesc&&c.weatherDesc[0])?c.weatherDesc[0].value:'台南氣象';
-      $('ws').textContent='LIVE-B';
-    })
-    .catch(function(){
-      $('wd').textContent='網路被擋/離線';
-      $('ws').textContent='OFFLINE';
-    });
+      $('wd').textContent=(c.weatherDesc&&c.weatherDesc[0])?c.weatherDesc[0].value:'台南氣象';$('ws').textContent='LIVE-B';
+    }).catch(function(){$('wd').textContent='離線';$('ws').textContent='OFFLINE'});
   });
+}
+function fetchQ(sym,id){
+  var u='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=1d';
+  var p1='https://api.allorigins.win/raw?url='+encodeURIComponent(u);
+  var p2u='https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u);
+  function parse(d){
+    var m=d.chart.result[0].meta,pr=m.regularMarketPrice,pv=m.chartPreviousClose||m.previousClose;
+    var pct=pv?((pr-pv)/pv*100):0,sg=pct>=0?'+':'';
+    var el=$(id);
+    el.textContent=Math.round(pr).toLocaleString()+' ('+sg+pct.toFixed(2)+'%)';
+    el.className=pct>=0?'up':'dn';$('ms').textContent='LIVE';
+  }
+  fetch(p1).then(function(r){if(!r.ok)throw 0;return r.json()}).then(parse)
+  .catch(function(){
+    fetch(p2u).then(function(r){if(!r.ok)throw 0;return r.json()}).then(parse)
+    .catch(function(){$(id).textContent='連線逾時';$('ms').textContent='RETRY'});
+  });
+}
+function getS(){
+  $('ms').textContent='SYNC...';
+  fetchQ('^TWII','q_tw');fetchQ('^IXIC','q_us');fetchQ('2330.TW','q_tsm');
 }
 setInterval(function(){
   var dx=Math.floor(Math.random()*5)-2,dy=Math.floor(Math.random()*5)-2;
   $('root').style.transform='translate('+dx+'px,'+dy+'px)';
 },60000);
-tick();setInterval(tick,1000);getW();setInterval(getW,900000);
+tick();setInterval(tick,1000);getW();setInterval(getW,900000);getS();setInterval(getS,300000);
 </script>
 </body>
 </html>
