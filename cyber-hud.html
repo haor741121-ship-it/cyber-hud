@@ -9,7 +9,7 @@
 <title>CYBER HUD</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--r:#ff5252;--m:#6e7a85}
+:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--m:#6e7a85}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'JetBrains Mono',monospace;overflow:hidden}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
@@ -22,14 +22,14 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 .tr{display:flex;align-items:center;gap:12px}
 #bat{color:var(--c);font-weight:700;font-size:11px}
 .main{flex:1;min-height:0;display:flex;justify-content:space-between;padding:8px 0}
-.clk{width:54%;border:1px solid rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);padding:12px 16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
-.side{width:44%;display:flex;flex-direction:column;justify-content:space-between}
+.clk{width:52%;border:1px solid rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);padding:12px 16px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.side{width:46%;display:flex;flex-direction:column;justify-content:space-between}
 .box{border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.wbox{height:41%}.mbox{height:55%}
+.wbox{height:39%}.mbox{height:58%}
 .lbl,.hdr{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;white-space:nowrap}
 .lbl{color:var(--m);margin-bottom:6px}.hdr{color:var(--c)}
 .trow{display:flex;align-items:baseline;cursor:pointer}
-#tm{font-family:'Orbitron',monospace;font-size:clamp(40px,8.5vw,82px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
+#tm{font-family:'Orbitron',monospace;font-size:clamp(38px,8vw,80px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
 .sbox{display:flex;flex-direction:column;margin-left:8px}
 #ap{font-size:11px;font-weight:700;color:var(--c)}
 #sc{font-family:'Orbitron',monospace;font-size:clamp(16px,2.8vw,26px);color:var(--c);text-shadow:0 0 8px var(--cg)}
@@ -38,17 +38,15 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 #bar{height:100%;width:50%;background:linear-gradient(90deg,var(--c),var(--a))}
 .wm{display:flex;align-items:baseline;justify-content:space-between}
 #tp{font-family:'Orbitron',monospace;font-size:clamp(22px,4vw,36px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
-.wmeta{text-align:right;font-size:11px;line-height:1.35;white-space:nowrap}
+.wmeta{text-align:right;font-size:11px;line-height:1.4;white-space:nowrap}
 #wd{color:var(--a);font-weight:700}#hm{color:var(--m);font-size:10px}
-.slist{display:flex;flex-direction:column;gap:3px;margin:2px 0}
-.sr{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(11px,1.5vw,13px);white-space:nowrap}
-.sn{color:var(--m);font-weight:700}.sp{font-weight:700;color:#fff}
-.up{color:var(--r);text-shadow:0 0 6px rgba(255,82,82,.45);font-weight:700}
-.dn{color:var(--c);text-shadow:0 0 6px var(--cg);font-weight:700}
-#cd{font-size:10px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:3px;text-align:right;white-space:nowrap}
+.mr{display:flex;justify-content:space-between;font-size:11px;white-space:nowrap}
+.mn{color:var(--m);font-weight:700}.on{color:var(--c);font-weight:700}.wt{color:var(--a);font-weight:700}
+.tv-wrap{height:44px;overflow:hidden;border-top:1px solid rgba(0,240,255,.15);border-bottom:1px solid rgba(0,240,255,.15);margin:3px 0}
+#cd{font-size:10px;color:var(--a);text-align:right;white-space:nowrap}
 @media (orientation:portrait){
-  .main{flex-direction:column}.clk{width:100%;height:38%;margin-bottom:8px}
-  .side{width:100%;height:60%}#tm{font-size:13vw}
+  .main{flex-direction:column}.clk{width:100%;height:36%;margin-bottom:8px}
+  .side{width:100%;height:62%}#tm{font-size:13vw}
 }
 @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
 </style>
@@ -69,29 +67,48 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
     <aside class="side">
       <div class="box wbox" id="wb">
         <div class="hdr"><span>ENV // 台南氣象</span><span id="ws">LIVE</span></div>
-        <div class="wm"><div id="tp">--.-°C</div><div class="wmeta"><div id="wd">連線中...</div><div id="hm">濕度 --%</div></div></div>
+        <div class="wm"><div id="tp">--.-°C</div><div class="wmeta"><div id="wd">連線中...</div><div id="hm">濕度 --% ｜ 降雨 --%</div></div></div>
       </div>
-      <div class="box mbox" id="mb">
-        <div class="hdr"><span>MKT // 即時報價</span><span id="ms">SYNC...</span></div>
-        <div class="slist">
-          <div class="sr"><span class="sn">加權 TWII</span><span id="q_tw" class="sp">讀取中...</span></div>
-          <div class="sr"><span class="sn">那指 IXIC</span><span id="q_us" class="sp">讀取中...</span></div>
-          <div class="sr"><span class="sn">台積 2330</span><span id="q_tsm" class="sp">讀取中...</span></div>
+      <div class="box mbox">
+        <div class="hdr"><span>MKT // 台美股盤勢</span><span>TW / US</span></div>
+        <div>
+          <div class="mr"><span class="mn">台股 TWSE</span><span id="tw">--</span></div>
+          <div class="mr"><span class="mn">美股 NASDAQ</span><span id="us">--</span></div>
+        </div>
+        <div class="tv-wrap">
+          <div class="tradingview-widget-container">
+            <div class="tradingview-widget-container__widget"></div>
+            <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+            {
+              "symbols": [
+                {"description": "那斯達克100", "proName": "FOREXCOM:NSXUSD"},
+                {"description": "標普500", "proName": "FOREXCOM:SPXUSD"},
+                {"description": "台積電ADR", "proName": "NYSE:TSM"},
+                {"description": "台灣指數ETF", "proName": "AMEX:EWT"},
+                {"description": "輝達NVDA", "proName": "NASDAQ:NVDA"}
+              ],
+              "showSymbolLogo": false,
+              "isTransparent": true,
+              "displayMode": "compact",
+              "colorTheme": "dark",
+              "locale": "zh_TW"
+            }
+            </script>
+          </div>
         </div>
         <div id="cd">NEXT BELL: --:--:--</div>
       </div>
     </aside>
   </main>
-  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.1 QUOTE</span></footer>
+  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.2 LIVE</span></footer>
 </div>
 <script>
 function $(id){return document.getElementById(id)}
 function p2(n){return n<10?'0'+n:''+n}
 var h24=true,di=0,lv=[0,0.4,0.7],lb=['100%','60%','30%'];
 document.body.onclick=function(e){
-  if(e.target.closest&&e.target.closest('#ct'))return;
+  if(e.target.closest&&(e.target.closest('#ct')||e.target.closest('.tv-wrap')))return;
   if(e.target.closest&&e.target.closest('#wb')){getW();return}
-  if(e.target.closest&&e.target.closest('#mb')){getS();return}
   di=(di+1)%3;$('dim').style.opacity=lv[di];$('dh').textContent='BRIGHT: '+lb[di];
 };
 $('ct').onclick=function(e){e.stopPropagation();h24=!h24;tick()};
@@ -105,6 +122,15 @@ function tick(){
   $('sc').textContent=p2(n.getSeconds());
   var pc=((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/864).toFixed(1)+'%';
   $('bar').style.width=pc;$('pct').textContent=pc;
+  function setM(id,t,o){$(id).textContent=t;$(id).className=o?'on':'wt'}
+  if(d===0||d===6)setM('tw','週末休市',false);
+  else if(m>=540&&m<=810)setM('tw','盤中交易中',true);
+  else if(m>=510&&m<540)setM('tw','盤前試撮',false);
+  else setM('tw','已收盤',false);
+  var usw=(d===6&&m>=300)||d===0||(d===1&&m<1350);
+  if(usw)setM('us','週末休市',false);
+  else if(m>=1350||m<300)setM('us','美股盤中',true);
+  else setM('us','盤前/盤後',false);
   var tg=new Date(n.getTime()),tx='距台股開盤';
   if(m<540)tg.setHours(9,0,0,0);
   else if(m<1350){tg.setHours(22,30,0,0);tx='距美股開盤'}
@@ -121,48 +147,30 @@ if(navigator.getBattery){
 var wm={0:'晴朗',1:'大致晴朗',2:'多雲時晴',3:'陰天',45:'有霧',51:'微雨',53:'小雨',61:'陣雨',63:'中雨',65:'大雨',80:'短暫陣雨',95:'雷陣雨'};
 function getW(){
   $('ws').textContent='SYNC...';
-  fetch('https://api.open-meteo.com/v1/forecast?latitude=22.9999&longitude=120.2269¤t=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FTaipei')
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=22.9999&longitude=120.2269¤t=temperature_2m,relative_humidity_2m,weather_code&daily=precipitation_probability_max&forecast_days=1&timezone=Asia%2FTaipei')
   .then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(d){
-    var c=d.current;
+    var c=d.current,rn=(d.daily&&d.daily.precipitation_probability_max)?d.daily.precipitation_probability_max[0]:'--';
     $('tp').textContent=Number(c.temperature_2m).toFixed(1)+'°C';
-    $('hm').textContent='濕度 '+c.relative_humidity_2m+'%';
+    $('hm').textContent='濕度 '+c.relative_humidity_2m+'% ｜ 降雨 '+rn+'%';
     $('wd').textContent=wm[c.weather_code]||'多雲';$('ws').textContent='LIVE';
   }).catch(function(){
-    fetch('https://wttr.in/Tainan?format=j1').then(function(r){return r.json()}).then(function(d){
-      var c=d.current_condition[0];
+    fetch('https://wttr.in/Tainan?format=j1&lang=zh-tw').then(function(r){return r.json()}).then(function(d){
+      var c=d.current_condition[0],hr=d.weather&&d.weather[0]&&d.weather[0].hourly;
+      var sl=hr?hr[Math.min(hr.length-1,Math.floor(new Date().getHours()/3))]:null;
+      var rn=sl?sl.chanceofrain:'--';
+      var ds=(c['lang_zh-tw']&&c['lang_zh-tw'][0]&&c['lang_zh-tw'][0].value)||((c.weatherDesc&&c.weatherDesc[0])?c.weatherDesc[0].value:'台南氣象');
       $('tp').textContent=Number(c.temp_C).toFixed(1)+'°C';
-      $('hm').textContent='濕度 '+c.humidity+'%';
-      $('wd').textContent=(c.weatherDesc&&c.weatherDesc[0])?c.weatherDesc[0].value:'台南氣象';$('ws').textContent='LIVE-B';
+      $('hm').textContent='濕度 '+c.humidity+'% ｜ 降雨 '+rn+'%';
+      $('wd').textContent=ds;$('ws').textContent='LIVE-B';
     }).catch(function(){$('wd').textContent='離線';$('ws').textContent='OFFLINE'});
   });
-}
-function fetchQ(sym,id){
-  var u='https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(sym)+'?interval=1d&range=1d';
-  var p1='https://api.allorigins.win/raw?url='+encodeURIComponent(u);
-  var p2u='https://api.codetabs.com/v1/proxy?quest='+encodeURIComponent(u);
-  function parse(d){
-    var m=d.chart.result[0].meta,pr=m.regularMarketPrice,pv=m.chartPreviousClose||m.previousClose;
-    var pct=pv?((pr-pv)/pv*100):0,sg=pct>=0?'+':'';
-    var el=$(id);
-    el.textContent=Math.round(pr).toLocaleString()+' ('+sg+pct.toFixed(2)+'%)';
-    el.className=pct>=0?'up':'dn';$('ms').textContent='LIVE';
-  }
-  fetch(p1).then(function(r){if(!r.ok)throw 0;return r.json()}).then(parse)
-  .catch(function(){
-    fetch(p2u).then(function(r){if(!r.ok)throw 0;return r.json()}).then(parse)
-    .catch(function(){$(id).textContent='連線逾時';$('ms').textContent='RETRY'});
-  });
-}
-function getS(){
-  $('ms').textContent='SYNC...';
-  fetchQ('^TWII','q_tw');fetchQ('^IXIC','q_us');fetchQ('2330.TW','q_tsm');
 }
 setInterval(function(){
   var dx=Math.floor(Math.random()*5)-2,dy=Math.floor(Math.random()*5)-2;
   $('root').style.transform='translate('+dx+'px,'+dy+'px)';
 },60000);
-tick();setInterval(tick,1000);getW();setInterval(getW,900000);getS();setInterval(getS,300000);
+tick();setInterval(tick,1000);getW();setInterval(getW,900000);
 </script>
 </body>
 </html>
