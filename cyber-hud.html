@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CYBER HUD" />
+  <title>CYBERPUNK HUD // TAINAN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-black: #000000;
+      --amber: #ff9f1a;
+      --amber-glow: rgba(255, 159, 26, 0.55);
+      --amber-dim: rgba(255, 159, 26, 0.22);
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.5);
+      --cyan-dim: rgba(0, 240, 255, 0.2);
+      --text-muted: #6e7a85;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-black);
+      color: var(--amber);
+      font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+      overflow: hidden;
+    }
+
+    /* 細微掃描線質感 */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 240, 255, 0.025) 3px,
+        rgba(0, 0, 0, 0.15) 4px
+      );
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* 夜間調光遮罩 */
+    #dimmer-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+      z-index: 90;
+    }
+
+    /* 主容器（適配 iPhone 12 Pro 橫向瀏海安全區） */
+    .hud-wrapper {
+      width: 100%;
+      height: 100%;
+      padding: max(14px, env(safe-area-inset-top))
+               max(22px, env(safe-area-inset-right))
+               max(14px, env(safe-area-inset-bottom))
+               max(22px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 1s ease;
+    }
+
+    /* 頂部狀態列 */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--cyan-dim);
+      padding-bottom: 6px;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+    }
+
+    .sys-tag {
+      color: var(--cyan);
+      text-shadow: 0 0 8px var(--cyan-glow);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse 2s infinite;
+    }
+
+    .date-display {
+      color: var(--amber);
+      font-weight: 700;
+      text-shadow: 0 0 8px var(--amber-glow);
+    }
+
+    /* 中央主顯示區 */
+    .main-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 18px;
+      padding: 12px 0;
+      align-items: stretch;
+    }
+
+    /* 左側：大時鐘區塊 */
+    .clock-panel {
+      position: relative;
+      border: 1px solid var(--amber-dim);
+      background: radial-gradient(circle at center, rgba(255, 159, 26, 0.05) 0%, transparent 75%);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 12px 20px;
+    }
+
+    /* 賽博四角框線 */
+    .corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--amber);
+      border-style: solid;
+    }
+    .c-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .c-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .c-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .c-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    .clock-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .time-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    #main-time {
+      font-family: 'Orbitron', 'JetBrains Mono', monospace;
+      font-size: clamp(64px, 11.5vw, 96px);
+      font-weight: 800;
+      line-height: 1;
+      color: var(--amber);
+      text-shadow: 0 0 18px var(--amber-glow), 0 0 36px rgba(255, 123, 0, 0.25);
+      letter-spacing: 2px;
+    }
+
+    .sec-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    #ampm-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 1px;
+    }
+
+    #sec-time {
+      font-family: 'Orbitron', monospace;
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--cyan);
+      text-shadow: 0 0 10px var(--cyan-glow);
+    }
+
+    /* 今日時間進度條 */
+    .progress-wrap {
+      margin-top: 14px;
+    }
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .progress-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    #day-progress {
+      height: 100%;
+      width: 50%;
+      background: linear-gradient(90deg, var(--cyan), var(--amber));
+      box-shadow: 0 0 8px var(--amber-glow);
+    }
+
+    /* 右側：氣象與股市雙模組 */
+    .side-panels {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .module-box {
+      flex: 1;
+      position: relative;
+      border: 1px solid var(--cyan-dim);
+      background: rgba(0, 240, 255, 0.02);
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .module-box .corner {
+      border-color: var(--cyan);
+      width: 8px;
+      height: 8px;
+    }
+
+    .mod-header {
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 1.5px;
+      display: flex;
+      justify-content: space-between;
+      opacity: 0.9;
+    }
+
+    /* 氣象數值 */
+    .weather-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    #temp-val {
+      font-family: 'Orbitron', monospace;
+      font-size: 34px;
+      font-weight: 800;
+      color: var(--cyan);
+      text-shadow: 0 0 12px var(--cyan-glow);
+    }
+
+    .weather-meta {
+      text-align: right;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    #weather-desc {
+      color: var(--amber);
+      font-weight: 700;
+    }
+    #humidity-val {
+      color: var(--text-muted);
+      font-size: 11px;
+    }
+
+    /* 股市狀態數值 */
+    .market-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      padding: 2px 0;
+    }
+    .mkt-name {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .mkt-status {
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+    .status-open {
+      color: var(--cyan);
+      text-shadow: 0 0 8px var(--cyan-glow);
+    }
+    .status-wait {
+      color: var(--amber);
+      text-shadow: 0 0 8px var(--amber-glow);
+    }
+    #mkt-countdown {
+      font-size: 11px;
+      color: var(--amber);
+      border-top: 1px dashed rgba(255, 159, 26, 0.25);
+      padding-top: 4px;
+      margin-top: 2px;
+      text-align: right;
+    }
+
+    /* 底部提示列 */
+    .bottom-bar {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+  </style>
+</head>
+<body>
+  <div id="dimmer-overlay"></div>
+
+  <div class="hud-wrapper" id="hud-root">
+    <!-- 頂部列 -->
+    <header class="top-bar">
+      <div class="sys-tag">
+        <span class="pulse-dot"></span>
+        <span>CYBER-DECK // TAINAN-NODE</span>
+      </div>
+      <div class="date-display" id="date-str">2026.12.09 WED</div>
+    </header>
+
+    <!-- 中央主區 -->
+    <main class="main-grid">
+      <!-- 左側大時鐘 -->
+      <section class="clock-panel">
+        <span class="corner c-tl"></span><span class="corner c-tr"></span>
+        <span class="corner c-bl"></span><span class="corner c-br"></span>
+
+        <div class="clock-label">
+          <span>LOCAL TIME [UTC+8]</span>
+          <span id="dim-hint">BRIGHTNESS: 100%</span>
+        </div>
+
+        <div class="time-row
