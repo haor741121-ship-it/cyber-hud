@@ -1,360 +1,118 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CYBER HUD" />
-  <title>CYBERPUNK HUD // TAINAN</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-black: #000000;
-      --amber: #ff9f1a;
-      --amber-glow: rgba(255, 159, 26, 0.55);
-      --amber-dim: rgba(255, 159, 26, 0.22);
-      --cyan: #00f0ff;
-      --cyan-glow: rgba(0, 240, 255, 0.5);
-      --cyan-dim: rgba(0, 240, 255, 0.2);
-      --text-muted: #6e7a85;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-user-select: none;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      background-color: var(--bg-black);
-      color: var(--amber);
-      font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
-      overflow: hidden;
-    }
-
-    /* 細微掃描線質感 */
-    body::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 2px,
-        rgba(0, 240, 255, 0.025) 3px,
-        rgba(0, 0, 0, 0.15) 4px
-      );
-      pointer-events: none;
-      z-index: 50;
-    }
-
-    /* 夜間調光遮罩 */
-    #dimmer-overlay {
-      position: fixed;
-      inset: 0;
-      background: #000;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
-      z-index: 90;
-    }
-
-    /* 主容器（適配 iPhone 12 Pro 橫向瀏海安全區） */
-    .hud-wrapper {
-      width: 100%;
-      height: 100%;
-      padding: max(14px, env(safe-area-inset-top))
-               max(22px, env(safe-area-inset-right))
-               max(14px, env(safe-area-inset-bottom))
-               max(22px, env(safe-area-inset-left));
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 1s ease;
-    }
-
-    /* 頂部狀態列 */
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid var(--cyan-dim);
-      padding-bottom: 6px;
-      font-size: 12px;
-      letter-spacing: 1.5px;
-    }
-
-    .sys-tag {
-      color: var(--cyan);
-      text-shadow: 0 0 8px var(--cyan-glow);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--cyan);
-      box-shadow: 0 0 8px var(--cyan);
-      animation: pulse 2s infinite;
-    }
-
-    .date-display {
-      color: var(--amber);
-      font-weight: 700;
-      text-shadow: 0 0 8px var(--amber-glow);
-    }
-
-    /* 中央主顯示區 */
-    .main-grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: 1.45fr 1fr;
-      gap: 18px;
-      padding: 12px 0;
-      align-items: stretch;
-    }
-
-    /* 左側：大時鐘區塊 */
-    .clock-panel {
-      position: relative;
-      border: 1px solid var(--amber-dim);
-      background: radial-gradient(circle at center, rgba(255, 159, 26, 0.05) 0%, transparent 75%);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 12px 20px;
-    }
-
-    /* 賽博四角框線 */
-    .corner {
-      position: absolute;
-      width: 10px;
-      height: 10px;
-      border-color: var(--amber);
-      border-style: solid;
-    }
-    .c-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
-    .c-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
-    .c-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
-    .c-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-
-    .clock-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      letter-spacing: 2px;
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .time-row {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    #main-time {
-      font-family: 'Orbitron', 'JetBrains Mono', monospace;
-      font-size: clamp(64px, 11.5vw, 96px);
-      font-weight: 800;
-      line-height: 1;
-      color: var(--amber);
-      text-shadow: 0 0 18px var(--amber-glow), 0 0 36px rgba(255, 123, 0, 0.25);
-      letter-spacing: 2px;
-    }
-
-    .sec-box {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    #ampm-tag {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--cyan);
-      letter-spacing: 1px;
-    }
-
-    #sec-time {
-      font-family: 'Orbitron', monospace;
-      font-size: 26px;
-      font-weight: 600;
-      color: var(--cyan);
-      text-shadow: 0 0 10px var(--cyan-glow);
-    }
-
-    /* 今日時間進度條 */
-    .progress-wrap {
-      margin-top: 14px;
-    }
-    .progress-info {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-    }
-    .progress-bar {
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.08);
-      overflow: hidden;
-    }
-    #day-progress {
-      height: 100%;
-      width: 50%;
-      background: linear-gradient(90deg, var(--cyan), var(--amber));
-      box-shadow: 0 0 8px var(--amber-glow);
-    }
-
-    /* 右側：氣象與股市雙模組 */
-    .side-panels {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .module-box {
-      flex: 1;
-      position: relative;
-      border: 1px solid var(--cyan-dim);
-      background: rgba(0, 240, 255, 0.02);
-      padding: 10px 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .module-box .corner {
-      border-color: var(--cyan);
-      width: 8px;
-      height: 8px;
-    }
-
-    .mod-header {
-      font-size: 11px;
-      color: var(--cyan);
-      letter-spacing: 1.5px;
-      display: flex;
-      justify-content: space-between;
-      opacity: 0.9;
-    }
-
-    /* 氣象數值 */
-    .weather-main {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-top: 2px;
-    }
-
-    #temp-val {
-      font-family: 'Orbitron', monospace;
-      font-size: 34px;
-      font-weight: 800;
-      color: var(--cyan);
-      text-shadow: 0 0 12px var(--cyan-glow);
-    }
-
-    .weather-meta {
-      text-align: right;
-      font-size: 12px;
-      line-height: 1.4;
-    }
-    #weather-desc {
-      color: var(--amber);
-      font-weight: 700;
-    }
-    #humidity-val {
-      color: var(--text-muted);
-      font-size: 11px;
-    }
-
-    /* 股市狀態數值 */
-    .market-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      padding: 2px 0;
-    }
-    .mkt-name {
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-    .mkt-status {
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
-    .status-open {
-      color: var(--cyan);
-      text-shadow: 0 0 8px var(--cyan-glow);
-    }
-    .status-wait {
-      color: var(--amber);
-      text-shadow: 0 0 8px var(--amber-glow);
-    }
-    #mkt-countdown {
-      font-size: 11px;
-      color: var(--amber);
-      border-top: 1px dashed rgba(255, 159, 26, 0.25);
-      padding-top: 4px;
-      margin-top: 2px;
-      text-align: right;
-    }
-
-    /* 底部提示列 */
-    .bottom-bar {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      color: var(--text-muted);
-      letter-spacing: 1px;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.25; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CYBER HUD">
+<title>CYBER HUD</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--m:#6e7a85}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'JetBrains Mono',monospace;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(to bottom,transparent 0 2px,rgba(0,240,255,.025) 3px,rgba(0,0,0,.15) 4px);pointer-events:none;z-index:50}
+#dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
+.hud{width:100%;height:100%;padding:max(12px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-direction:column;justify-content:space-between;transition:transform 1s}
+.top,.bot{display:flex;justify-content:space-between;align-items:center;letter-spacing:1.5px}
+.top{border-bottom:1px solid rgba(0,240,255,.2);padding-bottom:6px;font-size:12px}
+.bot{font-size:10px;color:var(--m)}
+.tag{color:var(--c);text-shadow:0 0 8px var(--cg);display:flex;align-items:center;gap:8px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:p 2s infinite}
+.grid{flex:1;display:grid;grid-template-columns:1.45fr 1fr;gap:16px;padding:10px 0}
+.box{border:1px solid rgba(0,240,255,.25);background:rgba(0,240,255,.02);padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.clk{border-color:rgba(255,159,26,.3);background:radial-gradient(circle,rgba(255,159,26,.06),transparent 75%);padding:12px 18px;justify-content:center}
+.lbl,.hdr{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.5px}
+.lbl{color:var(--m);margin-bottom:4px}.hdr{color:var(--c)}
+.trow{display:flex;align-items:baseline;gap:10px;cursor:pointer}
+#tm{font-family:'Orbitron',monospace;font-size:clamp(58px,11vw,94px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
+.sbox{display:flex;flex-direction:column;gap:4px}
+#ap{font-size:12px;font-weight:700;color:var(--c)}
+#sc{font-family:'Orbitron',monospace;font-size:24px;color:var(--c);text-shadow:0 0 10px var(--cg)}
+.pw{margin-top:14px}.pi{display:flex;justify-content:space-between;font-size:10px;color:var(--m);margin-bottom:4px}
+.pb{width:100%;height:4px;background:rgba(255,255,255,.1)}
+#bar{height:100%;width:50%;background:linear-gradient(90deg,var(--c),var(--a));box-shadow:0 0 8px var(--ag)}
+.side{display:flex;flex-direction:column;gap:10px}.side .box{flex:1}
+.wm{display:flex;align-items:baseline;justify-content:space-between}
+#tp{font-family:'Orbitron',monospace;font-size:32px;font-weight:800;color:var(--c);text-shadow:0 0 12px var(--cg)}
+.wmeta{text-align:right;font-size:12px;line-height:1.4}
+#wd{color:var(--a);font-weight:700}#hm{color:var(--m);font-size:11px}
+.mr{display:flex;justify-content:space-between;font-size:12px;padding:2px 0}
+.mn{color:var(--m);font-weight:700}.on{color:var(--c);text-shadow:0 0 8px var(--cg);font-weight:700}.wt{color:var(--a);font-weight:700}
+#cd{font-size:11px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:4px;text-align:right}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+</style>
 </head>
 <body>
-  <div id="dimmer-overlay"></div>
-
-  <div class="hud-wrapper" id="hud-root">
-    <!-- 頂部列 -->
-    <header class="top-bar">
-      <div class="sys-tag">
-        <span class="pulse-dot"></span>
-        <span>CYBER-DECK // TAINAN-NODE</span>
+<div id="dim"></div>
+<div class="hud" id="root">
+  <header class="top">
+    <div class="tag"><span class="dot"></span>CYBER-DECK // TAINAN</div>
+    <div id="dt" style="font-weight:700;text-shadow:0 0 8px var(--ag)">----.--.-- ---</div>
+  </header>
+  <main class="grid">
+    <section class="box clk">
+      <div class="lbl"><span>LOCAL TIME [UTC+8]</span><span id="dh">BRIGHT: 100%</span></div>
+      <div class="trow" id="ct"><div id="tm">00:00</div><div class="sbox"><span id="ap">24H</span><span id="sc">00</span></div></div>
+      <div class="pw"><div class="pi"><span>DAY PROGRESS</span><span id="pct">0%</span></div><div class="pb"><div id="bar"></div></div></div>
+    </section>
+    <aside class="side">
+      <div class="box" id="wb">
+        <div class="hdr"><span>ENV // 台南氣象</span><span id="ws">LIVE</span></div>
+        <div class="wm"><div id="tp">--.-°C</div><div class="wmeta"><div id="wd">連線中...</div><div id="hm">濕度 --%</div></div></div>
       </div>
-      <div class="date-display" id="date-str">2026.12.09 WED</div>
-    </header>
-
-    <!-- 中央主區 -->
-    <main class="main-grid">
-      <!-- 左側大時鐘 -->
-      <section class="clock-panel">
-        <span class="corner c-tl"></span><span class="corner c-tr"></span>
-        <span class="corner c-bl"></span><span class="corner c-br"></span>
-
-        <div class="clock-label">
-          <span>LOCAL TIME [UTC+8]</span>
-          <span id="dim-hint">BRIGHTNESS: 100%</span>
+      <div class="box">
+        <div class="hdr"><span>MKT // 台美股盤勢</span><span>TW / US</span></div>
+        <div>
+          <div class="mr"><span class="mn">台股 TWSE</span><span id="tw">--</span></div>
+          <div class="mr"><span class="mn">美股 NASDAQ</span><span id="us">--</span></div>
         </div>
-
-        <div class="time-row
+        <div id="cd">NEXT BELL: --:--:--</div>
+      </div>
+    </aside>
+  </main>
+  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V2.7 LITE</span></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id),p2=n=>String(n).padStart(2,'0');
+let h24=1,di=0;const lv=[0,.4,.7],lb=['100%','60%','30%'];
+document.body.onclick=e=>{
+  if(e.target.closest('#ct'))return;
+  if(e.target.closest('#wb'))return getW();
+  di=(di+1)%3;$('dim').style.opacity=lv[di];$('dh').textContent='BRIGHT: '+lb[di];
+};
+$('ct').onclick=e=>{e.stopPropagation();h24=!h24;tick()};
+function tick(){
+  const n=new Date(),d=n.getDay(),m=n.getHours()*60+n.getMinutes();
+  $('dt').textContent=`${n.getFullYear()}.${p2(n.getMonth()+1)}.${p2(n.getDate())} ${'SUN,MON,TUE,WED,THU,FRI,SAT'.split(',')[d]}`;
+  let h=n.getHours();$('tm').textContent=h24?`${p2(h)}:${p2(n.getMinutes())}`:`${p2(h%12||12)}:${p2(n.getMinutes())}`;
+  $('ap').textContent=h24?'24H':(h>=12?'PM':'AM');$('sc').textContent=p2(n.getSeconds());
+  const pc=((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/864).toFixed(1)+'%';
+  $('bar').style.width=pc;$('pct').textContent=pc;
+  const setM=(id,t,o)=>{$(id).textContent=t;$(id).className=o?'on':'wt'};
+  if(d==0||d==6)setM('tw','週末休市',0);else if(m>=540&&m<=810)setM('tw','盤中交易中',1);else if(m>=510&&m<540)setM('tw','盤前試撮',0);else setM('tw','已收盤',0);
+  const usw=(d==6&&m>=300)||d==0||(d==1&&m<1350);
+  if(usw)setM('us','週末休市',0);else if(m>=1350||m<300)setM('us','美股盤中',1);else setM('us','盤前/盤後',0);
+  let tg=new Date(n),tx='距台股開盤';
+  if(m<540)tg.setHours(9,0,0,0);else if(m<1350){tg.setHours(22,30,0,0);tx='距美股開盤'}else{tg.setDate(tg.getDate()+1);tg.setHours(9,0,0,0)}
+  const df=Math.max(0,Math.floor((tg-n)/1000));
+  $('cd').textContent=`${tx} ${p2(Math.floor(df/3600))}:${p2(Math.floor(df%3600/60))}:${p2(df%60)}`;
+}
+const wm={0:'晴朗',1:'大致晴朗',2:'多雲時晴',3:'陰天',45:'有霧',51:'微雨',53:'小雨',61:'陣雨',63:'中雨',65:'大雨',80:'短暫陣雨',95:'雷陣雨'};
+async function getW(){
+  $('ws').textContent='SYNC...';
+  try{
+    const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=22.9999&longitude=120.2269¤t=temperature_2m,relative_humidity_2m,weather_code&timezone=Asia%2FTaipei');
+    const c=(await r.json()).current;
+    $('tp').textContent=c.temperature_2m.toFixed(1)+'°C';$('hm').textContent='濕度 '+c.relative_humidity_2m+'%';
+    $('wd').textContent=wm[c.weather_code]||'多雲';$('ws').textContent='LIVE';
+  }catch{$('wd').textContent='離線模式';$('ws').textContent='OFFLINE'}
+}
+setInterval(()=>$('root').style.transform=`translate(${Math.floor(Math.random()*5)-2}px,${Math.floor(Math.random()*5)-2}px)`,60000);
+const wk=()=>{if('wakeLock'in navigator)navigator.wakeLock.request('screen').catch(()=>{})};
+document.onvisibilitychange=()=>{if(document.visibilityState=='visible')wk()};
+tick();setInterval(tick,1000);getW();setInterval(getW,900000);wk();
+</script>
+</body>
+</html>
