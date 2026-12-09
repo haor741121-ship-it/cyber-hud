@@ -83,7 +83,7 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
         </div>
       </div>
       <div class="box mbox" id="mb">
-        <div class="hdr"><span>MKT // 台美股即時報價</span><span id="ms">SYNC...</span></div>
+        <div class="hdr"><span>MKT // 台美股報價</span><span id="ms">SYNC...</span></div>
         <div class="slist">
           <div class="sr"><div class="sl"><span class="sn">台股加權</span><span id="tw_s" class="st st-wt">--</span></div><span id="q_tw" class="sp fl">讀取中...</span></div>
           <div class="sr"><div class="sl"><span class="sn">美股那指</span><span id="us_s" class="st st-wt">--</span></div><span id="q_us" class="sp fl">讀取中...</span></div>
@@ -93,7 +93,7 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
       </div>
     </aside>
   </main>
-  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.3 FIXED</span></footer>
+  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.4 AUTO</span></footer>
 </div>
 <script>
 function $(id){return document.getElementById(id)}
@@ -163,42 +163,21 @@ function getW(){
     }).catch(function(){$('wd').textContent='離線';$('ws').textContent='OFFLINE'});
   });
 }
-function paintQ(id,price,pct){
-  var el=$(id),p=Number(price),c=Number(pct);
-  if(isNaN(p))return;
-  var sg=c>=0?'+':'';
+function paintQ(id,obj){
+  if(!obj)return;
+  var el=$(id),p=Number(obj.price),c=Number(obj.pct),sg=c>=0?'+':'';
   el.textContent=Math.round(p).toLocaleString()+' ('+sg+c.toFixed(2)+'%)';
   el.className='sp '+(c>0?'up':(c<0?'dn':'fl'));
 }
-function getTwseBackup(){
-  fetch('https://openapi.twse.com.tw/v1/exchangeReport/FMTQIK')
-  .then(function(r){return r.json()})
-  .then(function(arr){
-    var last=arr[arr.length-1];
-    var p=Number(String(last.TAIEX).replace(/,/g,''));
-    var ch=Number(String(last.Change).replace(/,/g,''));
-    var pct=(p-ch)?(ch/(p-ch)*100):0;
-    paintQ('q_tw',p,pct);
-    $('ms').textContent='TWSE';
-  }).catch(function(){$('q_tw').textContent='待更新'});
-}
 function getS(){
-  $('ms').textContent='SYNC...';
-  fetch('https://ws.api.cnyes.com/ws/api/v1/quote/quotes/TWS:TSE01:INDEX,USI:IXIC:INDEX,USI:SPX:INDEX')
+  fetch('./market.json?t='+Date.now())
   .then(function(r){if(!r.ok)throw 0;return r.json()})
-  .then(function(res){
-    var list=res.data||[],ok=false;
-    for(var i=0;i<list.length;i++){
-      var it=list[i],sym=it['0'];
-      if(sym==='TWS:TSE01:INDEX'){paintQ('q_tw',it['6'],it['56']);ok=true}
-      if(sym==='USI:IXIC:INDEX'){paintQ('q_us',it['6'],it['56']);ok=true}
-      if(sym==='USI:SPX:INDEX'){paintQ('q_sp',it['6'],it['56']);ok=true}
-    }
-    $('ms').textContent=ok?'LIVE':'RETRY';
-    if(!ok)getTwseBackup();
+  .then(function(d){
+    var q=d.quotes||{};
+    paintQ('q_tw',q.tw);paintQ('q_us',q.us);paintQ('q_sp',q.sp);
+    $('ms').textContent=d.updated_at||'LIVE';
   }).catch(function(){
-    $('ms').textContent='BACKUP';
-    getTwseBackup();
+    $('ms').textContent='等待 Actions';
   });
 }
 setInterval(function(){
