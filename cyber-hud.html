@@ -9,7 +9,7 @@
 <title>CYBER HUD</title>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--r:#ff5252;--m:#7a8894}
+:root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--r:#ff5252;--g:#00e676;--m:#7a8894}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'JetBrains Mono',monospace;overflow:hidden}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s;z-index:90}
@@ -17,21 +17,22 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 .top,.bot{display:flex;justify-content:space-between;align-items:center;letter-spacing:1px}
 .top{border-bottom:1px solid rgba(0,240,255,.25);padding-bottom:4px;font-size:11px}
 .bot{font-size:10px;color:var(--m)}
+.tl,.tr{display:flex;align-items:center;gap:10px}
 .tag{color:var(--c);text-shadow:0 0 8px var(--cg);display:flex;align-items:center}
 .dot{width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px;box-shadow:0 0 8px var(--c);animation:p 2s infinite}
-.tr{display:flex;align-items:center;gap:12px}
+#evt{font-size:10px;padding:1px 6px;border:1px solid rgba(255,159,26,.45);border-radius:3px;color:var(--a);background:rgba(255,159,26,.1);font-weight:700;white-space:nowrap}
 #bat{color:var(--c);font-weight:700;font-size:11px}
 .main{flex:1;min-height:0;display:flex;justify-content:space-between;gap:12px;padding:6px 0}
-.left{width:43%;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
-.right{width:55%;display:flex;flex-direction:column;min-width:0}
-.box{border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:9px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:border-color .4s,box-shadow .4s}
-.clk{flex:1.15;border-color:rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);justify-content:center}
-.wbox{flex:0.85}
+.left{width:42%;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.right{width:56%;display:flex;flex-direction:column;min-width:0}
+.box{border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:8px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:border-color .4s,box-shadow .4s}
+.clk{flex:1.12;border-color:rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);justify-content:center}
+.wbox{flex:0.88}
 .mbox{flex:1}
 .lbl,.hdr{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:1px;white-space:nowrap}
 .lbl{color:var(--m);margin-bottom:4px}.hdr{color:var(--c)}
 .trow{display:flex;align-items:baseline;cursor:pointer}
-#tm{font-family:'Orbitron',monospace;font-size:clamp(38px,7.2vw,76px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
+#tm{font-family:'Orbitron',monospace;font-size:clamp(36px,7vw,74px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
 .sbox{display:flex;flex-direction:column;margin-left:7px}
 #ap{font-size:11px;font-weight:700;color:var(--c)}
 #sc{font-family:'Orbitron',monospace;font-size:clamp(15px,2.5vw,24px);color:var(--c);text-shadow:0 0 8px var(--cg)}
@@ -40,10 +41,11 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 .pb{width:100%;height:4px;background:rgba(255,255,255,.12)}
 #bar{height:100%;width:50%;background:linear-gradient(90deg,var(--c),var(--a))}
 .wm{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-#tp{font-family:'Orbitron',monospace;font-size:clamp(24px,4vw,38px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
-#wd{font-size:clamp(13px,1.8vw,18px);color:var(--a);font-weight:700;text-align:right;white-space:nowrap}
-.wsub{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,240,255,.22);padding-top:4px;font-size:clamp(13px,1.9vw,18px);font-weight:700;white-space:nowrap}
-.wsub span{color:#d8f8ff}.wsub b{color:var(--a);font-family:'Orbitron',monospace;margin-left:4px}
+#tp{font-family:'Orbitron',monospace;font-size:clamp(22px,3.8vw,36px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
+#wd{font-size:clamp(12px,1.7vw,16px);color:var(--a);font-weight:700;text-align:right;white-space:nowrap}
+.wsub{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,240,255,.22);padding-top:4px;font-size:clamp(11px,1.65vw,15px);font-weight:700;white-space:nowrap}
+.wsub span{color:#d8f8ff}.wsub b{color:var(--a);font-family:'Orbitron',monospace;margin-left:3px}
+.aqi-g{color:var(--g)!important}.aqi-y{color:var(--a)!important}.aqi-o{color:#ff6d00!important}.aqi-r{color:var(--r)!important}
 .alert-rain{border-color:var(--c);box-shadow:inset 0 0 16px rgba(0,240,255,.25);animation:pulseC 2.2s infinite}
 .alert-rain #rn{color:var(--c);text-shadow:0 0 10px var(--cg)}
 .alert-up{border-color:var(--r);box-shadow:inset 0 0 18px rgba(255,82,82,.25);animation:pulseR 2.2s infinite}
@@ -55,33 +57,46 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 .dots{display:flex;gap:4px;margin-left:4px}
 .dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);display:inline-block}
 .dots i.act{background:var(--c);box-shadow:0 0 6px var(--c)}
-.page{flex:1;display:none;flex-direction:column;justify-content:space-around;padding:4px 0}
+.page{flex:1;display:none;flex-direction:column;justify-content:space-around;padding:2px 0}
 .page.act{display:flex}
-.sr{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(14px,2.2vw,20px);white-space:nowrap}
+.glitch{animation:gl .24s steps(2,end)}
+.sr{display:flex;justify-content:space-between;align-items:center;font-size:clamp(13px,1.95vw,18px);white-space:nowrap}
+.snw{display:flex;align-items:center;gap:5px}
 .sn{color:#dce4e8;font-weight:700}
-.sv{display:flex;align-items:baseline;gap:8px;font-family:'Orbitron',monospace;font-weight:700}
-.sp{color:#fff;font-size:clamp(15px,2.3vw,21px)}
-.sc{font-size:clamp(12px,1.7vw,16px)}
+.ftag{font-size:9px;padding:0 3px;border-radius:2px;background:rgba(0,240,255,.15);color:var(--c);border:1px solid rgba(0,240,255,.35)}
+.spk{width:38px;height:14px;display:inline-block;vertical-align:middle;opacity:.9}
+.sv{display:flex;align-items:baseline;gap:7px;font-family:'Orbitron',monospace;font-weight:700}
+.sp{color:#fff;font-size:clamp(13px,2.05vw,19px)}
+.sc{font-size:clamp(11px,1.55vw,15px)}
 .up{color:var(--r);text-shadow:0 0 8px rgba(255,82,82,.5)}
 .dn{color:var(--c);text-shadow:0 0 8px var(--cg)}
 .fl{color:#90a4ae}
-.chips{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,240,255,.25);padding-top:4px;margin-top:2px;font-size:clamp(10px,1.35vw,13px);white-space:nowrap}
+.chips{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,240,255,.25);padding-top:3px;margin-top:2px;font-size:clamp(10px,1.3vw,12px);white-space:nowrap}
 .chips span{color:var(--m)}.chips b{font-family:'Orbitron',monospace;margin-left:2px}
 .mfoot{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:3px;white-space:nowrap}
 .mfoot .hint{color:var(--m)}
-/* 劇院模式 (連點兩下) */
-body.cinema .top,body.cinema .bot,body.cinema .wbox,body.cinema .right,body.cinema .lbl,body.cinema .pw{display:none}
-body.cinema .main{padding:0}
-body.cinema .left{width:100%;height:100%}
-body.cinema .clk{border:none;background:none;align-items:center;text-align:center}
+/* 劇院模式 & 深夜極深護屏 */
+body.cinema .top,body.cinema .bot,body.cinema .wbox,body.cinema .right,body.cinema .lbl,body.cinema .pw,
+body.sleep .top,body.sleep .bot,body.sleep .wbox,body.sleep .right,body.sleep .lbl,body.sleep .pw{display:none}
+body.cinema .main,body.sleep .main{padding:0}
+body.cinema .left,body.sleep .left{width:100%;height:100%}
+body.cinema .clk,body.sleep .clk{border:none;background:none;align-items:center;text-align:center}
 body.cinema #tm{font-size:clamp(74px,16vw,136px);opacity:.55;text-shadow:0 0 22px rgba(255,159,26,.35)}
 body.cinema #sc,body.cinema #ap{opacity:.45}
 body.cinema #cdate{display:block}
+body.sleep #tm{font-size:clamp(60px,13vw,110px);opacity:.22;text-shadow:none}
+body.sleep #sc,body.sleep #ap{opacity:.18}
 @media (orientation:portrait){
   .main{flex-direction:column}.left,.right{width:100%}
   .left{height:38%}.right{height:60%}#tm{font-size:13vw}
 }
 @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes gl{
+  0%{transform:translate(0,0);opacity:.7;filter:drop-shadow(-2px 0 #00f0ff) drop-shadow(2px 0 #ff9f1a)}
+  33%{transform:translate(-3px,1px);opacity:.45}
+  66%{transform:translate(3px,-1px);opacity:.85;filter:drop-shadow(2px 0 #ff5252)}
+  100%{transform:translate(0,0);opacity:1;filter:none}
+}
 @keyframes pulseC{0%,100%{box-shadow:inset 0 0 10px rgba(0,240,255,.15)}50%{box-shadow:inset 0 0 24px rgba(0,240,255,.45)}}
 @keyframes pulseR{0%,100%{box-shadow:inset 0 0 10px rgba(255,82,82,.15)}50%{box-shadow:inset 0 0 24px rgba(255,82,82,.45)}}
 </style>
@@ -90,7 +105,7 @@ body.cinema #cdate{display:block}
 <div id="dim"></div>
 <div class="hud" id="root">
   <header class="top">
-    <div class="tag"><span class="dot"></span>CYBER-DECK // TAINAN</div>
+    <div class="tl"><div class="tag"><span class="dot"></span>CYBER-DECK // TAINAN</div><span id="evt">NEXT TRIP D---</span></div>
     <div class="tr"><span id="bat">IOS PWR</span><span id="dt" style="font-weight:700">----.--.-- ---</span></div>
   </header>
   <main class="main">
@@ -104,7 +119,7 @@ body.cinema #cdate{display:block}
       <section class="box wbox" id="wb">
         <div class="hdr"><span>ENV // 台南氣象</span><span id="ws">LIVE</span></div>
         <div class="wm"><div id="tp">--.-°C</div><div id="wd">連線中...</div></div>
-        <div class="wsub"><span>濕度<b id="hm">--%</b></span><span>降雨<b id="rn">--%</b></span></div>
+        <div class="wsub"><span>濕<b id="hm">--%</b></span><span>雨<b id="rn">--%</b></span><span>AQI<b id="aq">--</b></span></div>
       </section>
     </div>
     <aside class="right">
@@ -118,42 +133,53 @@ body.cinema #cdate{display:block}
           <span id="ms">SYNC...</span>
         </div>
         <div class="page act" id="pg0">
-          <div class="sr"><span class="sn">加權</span><span class="sv" id="q_tw">--</span></div>
-          <div class="sr"><span class="sn">台幣</span><span class="sv" id="q_fx">--</span></div>
-          <div class="sr"><span class="sn">0050</span><span class="sv" id="q_etf50">--</span></div>
-          <div class="sr"><span class="sn">00878</span><span class="sv" id="q_etf878">--</span></div>
-          <div class="sr"><span class="sn">台積電</span><span class="sv" id="q_tsm">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">加權</span><span id="sk_tw"></span></span><span class="sv" id="q_tw">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">台指期</span><span id="txf_t" class="ftag">夜</span></span><span class="sv" id="q_txf">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">台幣</span><span id="sk_fx"></span></span><span class="sv" id="q_fx">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">0050</span><span id="sk_etf50"></span></span><span class="sv" id="q_etf50">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">00878</span><span id="sk_etf878"></span></span><span class="sv" id="q_etf878">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">台積電</span><span id="sk_tsm"></span></span><span class="sv" id="q_tsm">--</span></div>
           <div class="chips" id="chips_bar"><span>法人籌碼(億) 讀取中...</span></div>
         </div>
         <div class="page" id="pg1">
-          <div class="sr"><span class="sn">那指 IXIC</span><span class="sv" id="q_ixic">--</span></div>
-          <div class="sr"><span class="sn">標普 SPX</span><span class="sv" id="q_spx">--</span></div>
-          <div class="sr"><span class="sn">費半 SOX</span><span class="sv" id="q_sox">--</span></div>
-          <div class="sr"><span class="sn">SPCX</span><span class="sv" id="q_spcx">--</span></div>
-          <div class="sr"><span class="sn">NVDA</span><span class="sv" id="q_nvda">--</span></div>
-          <div class="sr"><span class="sn">INTC</span><span class="sv" id="q_intc">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">那指</span><span id="sk_ixic"></span></span><span class="sv" id="q_ixic">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">標普</span><span id="sk_spx"></span></span><span class="sv" id="q_spx">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">費半</span><span id="sk_sox"></span></span><span class="sv" id="q_sox">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">SPCX</span><span id="sk_spcx"></span></span><span class="sv" id="q_spcx">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">NVDA</span><span id="sk_nvda"></span></span><span class="sv" id="q_nvda">--</span></div>
+          <div class="sr"><span class="snw"><span class="sn">INTC</span><span id="sk_intc"></span></span><span class="sv" id="q_intc">--</span></div>
         </div>
         <div class="mfoot"><span class="hint">輕點翻頁 ｜ 雙擊劇院</span><span id="cd">NEXT BELL: --:--:--</span></div>
       </section>
     </aside>
   </main>
-  <footer class="bot"><span>SINGLE TAP: DIM // DOUBLE TAP: CINEMA</span><span>V3.6 ULTIMATE</span></footer>
+  <footer class="bot"><span>TAP: DIM // DOUBLE TAP: CINEMA // 01:30 SLEEP</span><span>V3.7 ULTIMATE+</span></footer>
 </div>
 <script>
+// === 自訂行程倒數 (直接改這裡的名稱與日期) ===
+var EVT_NAME='2027 跨年', EVT_DATE='2027-01-01';
+
 function $(id){return document.getElementById(id)}
 function p2(n){return n<10?'0'+n:''+n}
 var h24=true,dimMode=0,curPg=0,pgTimer=null,twSt={t:'--',o:false},usSt={t:'--',o:false};
 var tapT=null,lastTap=0;
 function applyDim(){
-  var hr=new Date().getHours(),isNight=(hr>=22||hr<7);
+  var n=new Date(),mins=n.getHours()*60+n.getMinutes();
+  var isSleep=(mins>=90&&mins<390); // 01:30 - 06:30 極深護屏
+  var isNight=(mins>=1320||mins<420); // 22:00 - 07:00 夜間柔光
   var op=0,lbl='';
-  if(dimMode===0){op=isNight?0.65:0;lbl=isNight?'AUTO 35%':'AUTO 100%'}
-  else if(dimMode===1){op=0;lbl='100%'}
-  else if(dimMode===2){op=0.4;lbl='60%'}
-  else{op=0.72;lbl='28%'}
+  if(dimMode===0){
+    if(isSleep){document.body.classList.add('sleep');op=0.75;lbl='SLEEP'}
+    else{document.body.classList.remove('sleep');op=isNight?0.65:0;lbl=isNight?'AUTO 35%':'AUTO 100%'}
+  }else{
+    document.body.classList.remove('sleep');
+    if(dimMode===1){op=0;lbl='100%'}
+    else if(dimMode===2){op=0.4;lbl='60%'}
+    else{op=0.72;lbl='28%'}
+  }
   $('dim').style.opacity=op;$('dh').textContent=lbl;
 }
-function showPage(idx){
+function showPage(idx,anim){
   curPg=idx%2;
   $('pg0').className='page'+(curPg===0?' act':'');
   $('pg1').className='page'+(curPg===1?' act':'');
@@ -162,12 +188,17 @@ function showPage(idx){
   $('mtitle').textContent=curPg===0?'台股 TW':'美股 US';
   var st=curPg===0?twSt:usSt;
   $('mst').textContent=st.t;$('mst').className='st '+(st.o?'st-on':'st-wt');
+  if(anim){
+    var p=$('pg'+curPg);
+    p.classList.remove('glitch');void p.offsetWidth;p.classList.add('glitch');
+  }
 }
 function resetCarousel(){
   clearInterval(pgTimer);
-  pgTimer=setInterval(function(){showPage(curPg+1)},15000);
+  pgTimer=setInterval(function(){showPage(curPg+1,true)},15000);
 }
 document.body.onclick=function(e){
+  if(document.body.classList.contains('sleep')){dimMode=1;applyDim();return}
   var now=Date.now();
   if(now-lastTap<320){
     clearTimeout(tapT);lastTap=0;
@@ -180,7 +211,7 @@ document.body.onclick=function(e){
     if(document.body.classList.contains('cinema'))return;
     if(tgt.closest&&tgt.closest('#ct')){h24=!h24;tick();return}
     if(tgt.closest&&tgt.closest('#wb')){getW();return}
-    if(tgt.closest&&tgt.closest('#mb')){showPage(curPg+1);resetCarousel();getS();return}
+    if(tgt.closest&&tgt.closest('#mb')){showPage(curPg+1,true);resetCarousel();getS();return}
     dimMode=(dimMode+1)%4;applyDim();
   },320);
 };
@@ -195,6 +226,11 @@ function tick(){
   $('sc').textContent=p2(n.getSeconds());
   var pc=((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/864).toFixed(1)+'%';
   $('bar').style.width=pc;$('pct').textContent=pc;
+  // 行程倒數
+  var td=new Date(EVT_DATE+'T00:00:00+08:00');
+  var days=Math.ceil((td-n)/86400000);
+  $('evt').textContent=days>0?(EVT_NAME+' D-'+days):(days===0?(EVT_NAME+' TODAY'):(EVT_NAME+' +'+(Math.abs(days))));
+  // 盤勢狀態
   if(d===0||d===6)twSt={t:'休市',o:false};
   else if(m>=540&&m<=810)twSt={t:'盤中',o:true};
   else twSt={t:'收盤',o:false};
@@ -223,8 +259,17 @@ function setRainAlert(rn){
   var n=Number(rn),wb=$('wb');
   if(!isNaN(n)&&n>=50)wb.classList.add('alert-rain');else wb.classList.remove('alert-rain');
 }
+function getAQI(){
+  fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.9999&longitude=120.2269¤t=us_aqi&timezone=Asia%2FTaipei')
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(d){
+    var v=d.current&&d.current.us_aqi;if(v==null)return;
+    var el=$('aq');el.textContent=v;
+    el.className=v<=50?'aqi-g':(v<=100?'aqi-y':(v<=150?'aqi-o':'aqi-r'));
+  }).catch(function(){});
+}
 function getW(){
-  $('ws').textContent='SYNC...';
+  $('ws').textContent='SYNC...';getAQI();
   fetch('https://api.open-meteo.com/v1/forecast?latitude=22.9999&longitude=120.2269¤t=temperature_2m,relative_humidity_2m,weather_code&daily=precipitation_probability_max&forecast_days=1&timezone=Asia%2FTaipei')
   .then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(d){
@@ -245,12 +290,23 @@ function getW(){
     }).catch(function(){$('wd').textContent='離線';$('ws').textContent='OFFLINE'});
   });
 }
-function paintQ(id,obj,dec){
+function drawSpark(id,arr,pct){
+  var el=$(id);if(!el||!arr||arr.length<2)return;
+  var mn=Math.min.apply(null,arr),mx=Math.max.apply(null,arr),rg=mx-mn||1,pts=[];
+  for(var i=0;i<arr.length;i++){
+    var x=(i/(arr.length-1))*36+1,y=13-((arr[i]-mn)/rg)*11;
+    pts.push(x.toFixed(1)+','+y.toFixed(1));
+  }
+  var col=pct>0?'#ff5252':(pct<0?'#00f0ff':'#90a4ae');
+  el.innerHTML='<svg class="spk" viewBox="0 0 38 14"><polyline fill="none" stroke="'+col+'" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" points="'+pts.join(' ')+'"/></svg>';
+}
+function paintQ(id,skId,obj,dec){
   var el=$(id);if(!el||!obj)return;
   var p=Number(obj.price),c=Number(obj.pct),sg=c>=0?'+':'';
   var ps=dec?p.toFixed(dec):Math.round(p).toLocaleString();
   var cls=c>0?'up':(c<0?'dn':'fl');
   el.innerHTML='<span class="sp">'+ps+'</span><span class="sc '+cls+'">'+sg+c.toFixed(2)+'%</span>';
+  if(skId&&obj.spark)drawSpark(skId,obj.spark,c);
 }
 function fmtChip(v){
   var n=Number(v),sg=n>0?'+':'',cls=n>0?'up':(n<0?'dn':'fl');
@@ -261,10 +317,13 @@ function getS(){
   .then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(d){
     var q=d.quotes||{};
-    paintQ('q_tw',q.tw,0);paintQ('q_fx',q.fx,2);paintQ('q_etf50',q.etf50,2);
-    paintQ('q_etf878',q.etf878,2);paintQ('q_tsm',q.tsm,0);
-    paintQ('q_ixic',q.ixic,0);paintQ('q_spx',q.spx,0);paintQ('q_sox',q.sox,0);
-    paintQ('q_spcx',q.spcx,2);paintQ('q_nvda',q.nvda,2);paintQ('q_intc',q.intc,2);
+    paintQ('q_tw','sk_tw',q.tw,0);
+    if(q.txf){paintQ('q_txf',null,q.txf,0);$('txf_t').textContent=q.txf.tag||'期'}
+    paintQ('q_fx','sk_fx',q.fx,2);paintQ('q_etf50','sk_etf50',q.etf50,2);
+    paintQ('q_etf878','sk_etf878',q.etf878,2);paintQ('q_tsm','sk_tsm',q.tsm,0);
+    paintQ('q_ixic','sk_ixic',q.ixic,0);paintQ('q_spx','sk_spx',q.spx,0);
+    paintQ('q_sox','sk_sox',q.sox,0);paintQ('q_spcx','sk_spcx',q.spcx,2);
+    paintQ('q_nvda','sk_nvda',q.nvda,2);paintQ('q_intc','sk_intc',q.intc,2);
     if(d.chips){
       var ch=d.chips;
       $('chips_bar').innerHTML='<span>法人('+ch.date+')</span><span>外'+fmtChip(ch.fg)+'</span><span>投'+fmtChip(ch.tr)+'</span><span>自'+fmtChip(ch.dl)+'</span><span>合'+fmtChip(ch.tot)+'</span>';
@@ -280,10 +339,11 @@ function getS(){
   }).catch(function(){$('ms').textContent='等待 Actions'});
 }
 setInterval(function(){
-  var dx=Math.floor(Math.random()*5)-2,dy=Math.floor(Math.random()*5)-2;
+  var r=document.body.classList.contains('sleep')?24:4;
+  var dx=Math.floor(Math.random()*(r+1))-r/2,dy=Math.floor(Math.random()*(r+1))-r/2;
   $('root').style.transform='translate('+dx+'px,'+dy+'px)';
 },60000);
-var hrNow=new Date().getHours();showPage((hrNow>=21||hrNow<7)?1:0);
+var hrNow=new Date().getHours();showPage((hrNow>=21||hrNow<7)?1:0,false);
 applyDim();setInterval(applyDim,60000);
 tick();setInterval(tick,1000);getW();setInterval(getW,900000);
 getS();setInterval(getS,60000);resetCarousel();
