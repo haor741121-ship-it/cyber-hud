@@ -19,27 +19,82 @@ jobs:
           import json, urllib.request, urllib.parse
           from datetime import datetime, timezone, timedelta
 
-          symbols = {"tw": "^TWII", "us": "^IXIC", "sp": "^GSPC"}
           out = {
               "updated_at": datetime.now(timezone(timedelta(hours=8))).strftime("%m/%d %H:%M"),
               "quotes": {}
           }
 
-          for key, sym in symbols.items():
+          def fetch_yahoo(sym):
               for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
                   try:
-                      url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&range=1d"
+                      url = f"https://{host}/v8/finance/chart/{urllib.parse.quote(sym)}?interval=1d&range=5d"
                       req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
                       with urllib.request.urlopen(req, timeout=15) as r:
                           data = json.loads(r.read().decode("utf-8"))
-                      meta = data["chart"]["result"][0]["meta"]
+                      res = data["chart"]["result"][0]
+                      meta = res["meta"]
                       price = float(meta["regularMarketPrice"])
-                      prev = float(meta.get("previousClose") or meta.get("chartPreviousClose") or price)
+                      ts = res.get("timestamp") or []
+                      closes = (res.get("indicators", {}).get("quote", [{}])[0].get("close")) or []
+                      pairs = [(t, c) for t, c in zip(ts, closes) if c is not None]
+                      gmtoff = int(meta.get("gmtoffset", 0))
+                      rmt = int(meta.get("regularMarketTime", 0))
+                      tz = timezone(timedelta(seconds=gmtoff))
+                      cur_day = datetime.fromtimestamp(rmt, tz).date() if rmt else None
+                      prev = None
+                      if len(pairs) >= 2 and cur_day and datetime.fromtimestamp(pairs[-1][0], tz).date() == cur_day:
+                          prev = float(pairs[-2][1])
+                      elif len(pairs) >= 1 and cur_day and datetime.fromtimestamp(pairs[-1][0], tz).date() != cur_day:
+                          prev = float(pairs[-1][1])
+                      if not prev:
+                          prev = float(meta.get("previousClose") or meta.get("chartPreviousClose") or price)
                       pct = ((price - prev) / prev * 100.0) if prev else 0.0
-                      out["quotes"][key] = {"price": round(price, 2), "pct": round(pct, 2)}
-                      break
+                      return {"price": round(price, 2), "pct": round(pct, 2)}
                   except Exception as e:
-                      print(f"{key} ({host}) err:", e)
+                      print(f"Yahoo {sym} ({host}) err:", e)
+              return None
+
+          # 1. 台股與匯率優先抓鉅亨網 (精準即時/收盤)
+          cnyes_map = {
+              "TWS:TSE01:INDEX": "tw",
+              "FX:USDTWD:SPOT": "fx",
+              "TWS:0050:STOCK": "etf50",
+              "TWS:00878:STOCK": "etf878",
+              "TWS:2330:STOCK": "tsm"
+          }
+          try:
+              c_url = "https://ws.api.cnyes.com/ws/api/v1/quote/quotes/" + ",".join(cnyes_map.keys())
+              req = urllib.request.Request(c_url, headers={"User-Agent": "Mozilla/5.0"})
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  c_data = json.loads(r.read().decode("utf-8")).get("data", [])
+              for it in c_data:
+                  k = cnyes_map.get(it.get("0"))
+                  if k and it.get("6") is not None:
+                      p = float(it["6"])
+                      pct = float(it["56"]) if it.get("56") is not None else 0.0
+                      out["quotes"][k] = {"price": round(p, 2), "pct": round(pct, 2)}
+          except Exception as e:
+              print("Cnyes err:", e)
+
+          # 2. 台股缺漏備援 + 美股 6 檔 (Yahoo 5日K精算昨收)
+          yahoo_targets = {
+              "tw": "^TWII",
+              "fx": "TWD=X",
+              "etf50": "0050.TW",
+              "etf878": "00878.TW",
+              "tsm": "2330.TW",
+              "ixic": "^IXIC",
+              "spx": "^GSPC",
+              "sox": "^SOX",
+              "spcx": "SPCX",
+              "nvda": "NVDA",
+              "intc": "INTC"
+          }
+          for key, sym in yahoo_targets.items():
+              if key not in out["quotes"]:
+                  q = fetch_yahoo(sym)
+                  if q:
+                      out["quotes"][key] = q
 
           with open("market.json", "w", encoding="utf-8") as f:
               json.dump(out, f, ensure_ascii=False, indent=2)
