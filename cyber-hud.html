@@ -12,8 +12,8 @@
 :root{--a:#ff9f1a;--ag:rgba(255,159,26,.55);--c:#00f0ff;--cg:rgba(0,240,255,.5);--r:#ff5252;--m:#7a8894}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'JetBrains Mono',monospace;overflow:hidden}
-#dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity .3s;z-index:90}
-.hud{width:100%;height:100%;padding:8px 14px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;justify-content:space-between}
+#dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity .4s;z-index:90}
+.hud{width:100%;height:100%;padding:8px 14px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;justify-content:space-between;transition:transform 1s}
 .top,.bot{display:flex;justify-content:space-between;align-items:center;letter-spacing:1px}
 .top{border-bottom:1px solid rgba(0,240,255,.25);padding-bottom:4px;font-size:11px}
 .bot{font-size:10px;color:var(--m)}
@@ -21,50 +21,69 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 .dot{width:6px;height:6px;border-radius:50%;background:var(--c);margin-right:6px;box-shadow:0 0 8px var(--c);animation:p 2s infinite}
 .tr{display:flex;align-items:center;gap:12px}
 #bat{color:var(--c);font-weight:700;font-size:11px}
-.main{flex:1;min-height:0;display:flex;justify-content:space-between;gap:10px;padding:6px 0}
-.left{width:38%;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
-.right{width:62%;display:flex;flex-direction:column;min-width:0}
-.box{border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:8px 11px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.main{flex:1;min-height:0;display:flex;justify-content:space-between;gap:12px;padding:6px 0}
+.left{width:43%;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:0}
+.right{width:55%;display:flex;flex-direction:column;min-width:0}
+.box{border:1px solid rgba(0,240,255,.3);background:rgba(0,240,255,.03);padding:9px 12px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;transition:border-color .4s,box-shadow .4s}
 .clk{flex:1.15;border-color:rgba(255,159,26,.35);background:radial-gradient(circle,rgba(255,159,26,.07),transparent 75%);justify-content:center}
 .wbox{flex:0.85}
 .mbox{flex:1}
-.lbl,.hdr{display:flex;justify-content:space-between;font-size:10px;letter-spacing:1px;white-space:nowrap}
+.lbl,.hdr{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:1px;white-space:nowrap}
 .lbl{color:var(--m);margin-bottom:4px}.hdr{color:var(--c)}
 .trow{display:flex;align-items:baseline;cursor:pointer}
-#tm{font-family:'Orbitron',monospace;font-size:clamp(32px,6vw,64px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 16px var(--ag)}
-.sbox{display:flex;flex-direction:column;margin-left:6px}
-#ap{font-size:10px;font-weight:700;color:var(--c)}
-#sc{font-family:'Orbitron',monospace;font-size:clamp(14px,2.2vw,22px);color:var(--c);text-shadow:0 0 8px var(--cg)}
+#tm{font-family:'Orbitron',monospace;font-size:clamp(38px,7.2vw,76px);font-weight:800;line-height:1;color:var(--a);text-shadow:0 0 18px var(--ag)}
+.sbox{display:flex;flex-direction:column;margin-left:7px}
+#ap{font-size:11px;font-weight:700;color:var(--c)}
+#sc{font-family:'Orbitron',monospace;font-size:clamp(15px,2.5vw,24px);color:var(--c);text-shadow:0 0 8px var(--cg)}
+#cdate{display:none;margin-top:10px;font-size:14px;letter-spacing:3px;color:rgba(255,159,26,.55)}
 .pw{margin-top:8px}.pi{display:flex;justify-content:space-between;font-size:9px;color:var(--m);margin-bottom:3px}
 .pb{width:100%;height:4px;background:rgba(255,255,255,.12)}
 #bar{height:100%;width:50%;background:linear-gradient(90deg,var(--c),var(--a))}
 .wm{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
-#tp{font-family:'Orbitron',monospace;font-size:clamp(22px,3.6vw,34px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
-#wd{font-size:clamp(12px,1.7vw,16px);color:var(--a);font-weight:700;text-align:right;white-space:nowrap}
-.wsub{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,240,255,.22);padding-top:4px;font-size:clamp(12px,1.8vw,16px);font-weight:700;white-space:nowrap}
-.wsub span{color:#d8f8ff}.wsub b{color:var(--a);font-family:'Orbitron',monospace;margin-left:3px}
-.mcols{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:4px 0;min-height:0}
-.mcol{display:flex;flex-direction:column;justify-content:space-between;min-width:0}
-.mcol:first-child{border-right:1px dashed rgba(0,240,255,.2);padding-right:10px}
-.chdr{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--c);border-bottom:1px solid rgba(0,240,255,.18);padding-bottom:3px;margin-bottom:3px}
-.st{font-size:9px;padding:1px 4px;border-radius:3px;font-weight:700}
+#tp{font-family:'Orbitron',monospace;font-size:clamp(24px,4vw,38px);font-weight:800;color:var(--c);text-shadow:0 0 10px var(--cg);white-space:nowrap}
+#wd{font-size:clamp(13px,1.8vw,18px);color:var(--a);font-weight:700;text-align:right;white-space:nowrap}
+.wsub{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,240,255,.22);padding-top:4px;font-size:clamp(13px,1.9vw,18px);font-weight:700;white-space:nowrap}
+.wsub span{color:#d8f8ff}.wsub b{color:var(--a);font-family:'Orbitron',monospace;margin-left:4px}
+.alert-rain{border-color:var(--c);box-shadow:inset 0 0 16px rgba(0,240,255,.25);animation:pulseC 2.2s infinite}
+.alert-rain #rn{color:var(--c);text-shadow:0 0 10px var(--cg)}
+.alert-up{border-color:var(--r);box-shadow:inset 0 0 18px rgba(255,82,82,.25);animation:pulseR 2.2s infinite}
+.alert-dn{border-color:var(--c);box-shadow:inset 0 0 18px rgba(0,240,255,.25);animation:pulseC 2.2s infinite}
+.mhead{display:flex;align-items:center;gap:6px}
+.st{font-size:10px;padding:1px 5px;border-radius:3px;font-weight:700}
 .st-on{background:rgba(0,240,255,.18);color:var(--c);border:1px solid rgba(0,240,255,.4)}
 .st-wt{background:rgba(255,159,26,.14);color:var(--a);border:1px solid rgba(255,159,26,.35)}
-.rows{flex:1;display:flex;flex-direction:column;justify-content:space-around}
-.sr{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(11px,1.45vw,14px);white-space:nowrap}
-.sn{color:#cfd8dc;font-weight:700}
-.sv{display:flex;align-items:baseline;gap:5px;font-family:'Orbitron',monospace;font-weight:700}
-.sp{color:#fff;font-size:clamp(11px,1.45vw,14px)}
-.sc{font-size:clamp(10px,1.25vw,12px)}
-.up{color:var(--r);text-shadow:0 0 6px rgba(255,82,82,.45)}
-.dn{color:var(--c);text-shadow:0 0 6px var(--cg)}
+.dots{display:flex;gap:4px;margin-left:4px}
+.dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);display:inline-block}
+.dots i.act{background:var(--c);box-shadow:0 0 6px var(--c)}
+.page{flex:1;display:none;flex-direction:column;justify-content:space-around;padding:4px 0}
+.page.act{display:flex}
+.sr{display:flex;justify-content:space-between;align-items:baseline;font-size:clamp(14px,2.2vw,20px);white-space:nowrap}
+.sn{color:#dce4e8;font-weight:700}
+.sv{display:flex;align-items:baseline;gap:8px;font-family:'Orbitron',monospace;font-weight:700}
+.sp{color:#fff;font-size:clamp(15px,2.3vw,21px)}
+.sc{font-size:clamp(12px,1.7vw,16px)}
+.up{color:var(--r);text-shadow:0 0 8px rgba(255,82,82,.5)}
+.dn{color:var(--c);text-shadow:0 0 8px var(--cg)}
 .fl{color:#90a4ae}
-#cd{font-size:10px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:3px;text-align:right;white-space:nowrap}
+.chips{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed rgba(0,240,255,.25);padding-top:4px;margin-top:2px;font-size:clamp(10px,1.35vw,13px);white-space:nowrap}
+.chips span{color:var(--m)}.chips b{font-family:'Orbitron',monospace;margin-left:2px}
+.mfoot{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:3px;white-space:nowrap}
+.mfoot .hint{color:var(--m)}
+/* 劇院模式 (連點兩下) */
+body.cinema .top,body.cinema .bot,body.cinema .wbox,body.cinema .right,body.cinema .lbl,body.cinema .pw{display:none}
+body.cinema .main{padding:0}
+body.cinema .left{width:100%;height:100%}
+body.cinema .clk{border:none;background:none;align-items:center;text-align:center}
+body.cinema #tm{font-size:clamp(74px,16vw,136px);opacity:.55;text-shadow:0 0 22px rgba(255,159,26,.35)}
+body.cinema #sc,body.cinema #ap{opacity:.45}
+body.cinema #cdate{display:block}
 @media (orientation:portrait){
   .main{flex-direction:column}.left,.right{width:100%}
-  .left{height:38%}.right{height:60%}#tm{font-size:12vw}
+  .left{height:38%}.right{height:60%}#tm{font-size:13vw}
 }
 @keyframes p{0%,100%{opacity:1}50%{opacity:.25}}
+@keyframes pulseC{0%,100%{box-shadow:inset 0 0 10px rgba(0,240,255,.15)}50%{box-shadow:inset 0 0 24px rgba(0,240,255,.45)}}
+@keyframes pulseR{0%,100%{box-shadow:inset 0 0 10px rgba(255,82,82,.15)}50%{box-shadow:inset 0 0 24px rgba(255,82,82,.45)}}
 </style>
 </head>
 <body>
@@ -77,8 +96,9 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
   <main class="main">
     <div class="left">
       <section class="box clk">
-        <div class="lbl"><span>LOCAL TIME [UTC+8]</span><span id="dh">BRIGHT: 100%</span></div>
+        <div class="lbl"><span>LOCAL TIME [UTC+8]</span><span id="dh">AUTO 100%</span></div>
         <div class="trow" id="ct"><div id="tm">00:00</div><div class="sbox"><span id="ap">24H</span><span id="sc">00</span></div></div>
+        <div id="cdate">----.--.-- ---</div>
         <div class="pw"><div class="pi"><span>DAY PROGRESS</span><span id="pct">0%</span></div><div class="pb"><div id="bar"></div></div></div>
       </section>
       <section class="box wbox" id="wb">
@@ -89,65 +109,101 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
     </div>
     <aside class="right">
       <section class="box mbox" id="mb">
-        <div class="hdr"><span>MKT // 台美股即時報價</span><span id="ms">SYNC...</span></div>
-        <div class="mcols">
-          <div class="mcol">
-            <div class="chdr"><span>台股 TW</span><span id="tw_s" class="st st-wt">--</span></div>
-            <div class="rows">
-              <div class="sr"><span class="sn">加權</span><span class="sv" id="q_tw">--</span></div>
-              <div class="sr"><span class="sn">台幣</span><span class="sv" id="q_fx">--</span></div>
-              <div class="sr"><span class="sn">0050</span><span class="sv" id="q_etf50">--</span></div>
-              <div class="sr"><span class="sn">00878</span><span class="sv" id="q_etf878">--</span></div>
-              <div class="sr"><span class="sn">台積電</span><span class="sv" id="q_tsm">--</span></div>
-            </div>
+        <div class="hdr">
+          <div class="mhead">
+            <span id="mtitle">台股 TW</span>
+            <span id="mst" class="st st-wt">--</span>
+            <span class="dots"><i id="d0" class="act"></i><i id="d1"></i></span>
           </div>
-          <div class="mcol">
-            <div class="chdr"><span>美股 US</span><span id="us_s" class="st st-wt">--</span></div>
-            <div class="rows">
-              <div class="sr"><span class="sn">那指</span><span class="sv" id="q_ixic">--</span></div>
-              <div class="sr"><span class="sn">標普</span><span class="sv" id="q_spx">--</span></div>
-              <div class="sr"><span class="sn">費半</span><span class="sv" id="q_sox">--</span></div>
-              <div class="sr"><span class="sn">SPCX</span><span class="sv" id="q_spcx">--</span></div>
-              <div class="sr"><span class="sn">NVDA</span><span class="sv" id="q_nvda">--</span></div>
-              <div class="sr"><span class="sn">INTC</span><span class="sv" id="q_intc">--</span></div>
-            </div>
-          </div>
+          <span id="ms">SYNC...</span>
         </div>
-        <div id="cd">NEXT BELL: --:--:--</div>
+        <div class="page act" id="pg0">
+          <div class="sr"><span class="sn">加權</span><span class="sv" id="q_tw">--</span></div>
+          <div class="sr"><span class="sn">台幣</span><span class="sv" id="q_fx">--</span></div>
+          <div class="sr"><span class="sn">0050</span><span class="sv" id="q_etf50">--</span></div>
+          <div class="sr"><span class="sn">00878</span><span class="sv" id="q_etf878">--</span></div>
+          <div class="sr"><span class="sn">台積電</span><span class="sv" id="q_tsm">--</span></div>
+          <div class="chips" id="chips_bar"><span>法人籌碼(億) 讀取中...</span></div>
+        </div>
+        <div class="page" id="pg1">
+          <div class="sr"><span class="sn">那指 IXIC</span><span class="sv" id="q_ixic">--</span></div>
+          <div class="sr"><span class="sn">標普 SPX</span><span class="sv" id="q_spx">--</span></div>
+          <div class="sr"><span class="sn">費半 SOX</span><span class="sv" id="q_sox">--</span></div>
+          <div class="sr"><span class="sn">SPCX</span><span class="sv" id="q_spcx">--</span></div>
+          <div class="sr"><span class="sn">NVDA</span><span class="sv" id="q_nvda">--</span></div>
+          <div class="sr"><span class="sn">INTC</span><span class="sv" id="q_intc">--</span></div>
+        </div>
+        <div class="mfoot"><span class="hint">輕點翻頁 ｜ 雙擊劇院</span><span id="cd">NEXT BELL: --:--:--</span></div>
       </section>
     </aside>
   </main>
-  <footer class="bot"><span>TAP SCREEN TO DIM // OLED SAFE</span><span>V3.5 PRO</span></footer>
+  <footer class="bot"><span>SINGLE TAP: DIM // DOUBLE TAP: CINEMA</span><span>V3.6 ULTIMATE</span></footer>
 </div>
 <script>
 function $(id){return document.getElementById(id)}
 function p2(n){return n<10?'0'+n:''+n}
-var h24=true,di=0,lv=[0,0.4,0.7],lb=['100%','60%','30%'];
+var h24=true,dimMode=0,curPg=0,pgTimer=null,twSt={t:'--',o:false},usSt={t:'--',o:false};
+var tapT=null,lastTap=0;
+function applyDim(){
+  var hr=new Date().getHours(),isNight=(hr>=22||hr<7);
+  var op=0,lbl='';
+  if(dimMode===0){op=isNight?0.65:0;lbl=isNight?'AUTO 35%':'AUTO 100%'}
+  else if(dimMode===1){op=0;lbl='100%'}
+  else if(dimMode===2){op=0.4;lbl='60%'}
+  else{op=0.72;lbl='28%'}
+  $('dim').style.opacity=op;$('dh').textContent=lbl;
+}
+function showPage(idx){
+  curPg=idx%2;
+  $('pg0').className='page'+(curPg===0?' act':'');
+  $('pg1').className='page'+(curPg===1?' act':'');
+  $('d0').className=curPg===0?'act':'';
+  $('d1').className=curPg===1?'act':'';
+  $('mtitle').textContent=curPg===0?'台股 TW':'美股 US';
+  var st=curPg===0?twSt:usSt;
+  $('mst').textContent=st.t;$('mst').className='st '+(st.o?'st-on':'st-wt');
+}
+function resetCarousel(){
+  clearInterval(pgTimer);
+  pgTimer=setInterval(function(){showPage(curPg+1)},15000);
+}
 document.body.onclick=function(e){
-  if(e.target.closest&&e.target.closest('#ct'))return;
-  if(e.target.closest&&e.target.closest('#wb')){getW();return}
-  if(e.target.closest&&e.target.closest('#mb')){getS();return}
-  di=(di+1)%3;$('dim').style.opacity=lv[di];$('dh').textContent='BRIGHT: '+lb[di];
+  var now=Date.now();
+  if(now-lastTap<320){
+    clearTimeout(tapT);lastTap=0;
+    document.body.classList.toggle('cinema');
+    return;
+  }
+  lastTap=now;
+  var tgt=e.target;
+  tapT=setTimeout(function(){
+    if(document.body.classList.contains('cinema'))return;
+    if(tgt.closest&&tgt.closest('#ct')){h24=!h24;tick();return}
+    if(tgt.closest&&tgt.closest('#wb')){getW();return}
+    if(tgt.closest&&tgt.closest('#mb')){showPage(curPg+1);resetCarousel();getS();return}
+    dimMode=(dimMode+1)%4;applyDim();
+  },320);
 };
-$('ct').onclick=function(e){e.stopPropagation();h24=!h24;tick()};
 function tick(){
   var n=new Date(),d=n.getDay(),m=n.getHours()*60+n.getMinutes();
   var ds=['SUN','MON','TUE','WED','THU','FRI','SAT'];
-  $('dt').textContent=n.getFullYear()+'.'+p2(n.getMonth()+1)+'.'+p2(n.getDate())+' '+ds[d];
+  var dstr=n.getFullYear()+'.'+p2(n.getMonth()+1)+'.'+p2(n.getDate())+' '+ds[d];
+  $('dt').textContent=dstr;$('cdate').textContent=dstr;
   var h=n.getHours();
   $('tm').textContent=(h24?p2(h):p2(h%12||12))+':'+p2(n.getMinutes());
   $('ap').textContent=h24?'24H':(h>=12?'PM':'AM');
   $('sc').textContent=p2(n.getSeconds());
   var pc=((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/864).toFixed(1)+'%';
   $('bar').style.width=pc;$('pct').textContent=pc;
-  function setSt(id,t,on){$(id).textContent=t;$(id).className='st '+(on?'st-on':'st-wt')}
-  if(d===0||d===6)setSt('tw_s','休市',false);
-  else if(m>=540&&m<=810)setSt('tw_s','盤中',true);
-  else setSt('tw_s','收盤',false);
+  if(d===0||d===6)twSt={t:'休市',o:false};
+  else if(m>=540&&m<=810)twSt={t:'盤中',o:true};
+  else twSt={t:'收盤',o:false};
   var usw=(d===6&&m>=300)||d===0||(d===1&&m<1350);
-  if(usw)setSt('us_s','休市',false);
-  else if(m>=1350||m<300)setSt('us_s','盤中',true);
-  else setSt('us_s','收盤',false);
+  if(usw)usSt={t:'休市',o:false};
+  else if(m>=1350||m<300)usSt={t:'盤中',o:true};
+  else usSt={t:'收盤',o:false};
+  var st=curPg===0?twSt:usSt;
+  $('mst').textContent=st.t;$('mst').className='st '+(st.o?'st-on':'st-wt');
   var tg=new Date(n.getTime()),tx='距台股開盤';
   if(m<540)tg.setHours(9,0,0,0);
   else if(m<1350){tg.setHours(22,30,0,0);tx='距美股開盤'}
@@ -163,6 +219,10 @@ if(navigator.getBattery){
 }
 var wm={0:'晴朗',1:'大致晴朗',2:'多雲時晴',3:'陰天',45:'有霧',51:'微雨',53:'小雨',61:'陣雨',63:'中雨',65:'大雨',80:'短暫陣雨',95:'雷陣雨'};
 var enZh={'Patchy rain nearby':'局部零星雨','Partly cloudy':'多雲時晴','Clear':'晴朗','Sunny':'晴朗','Overcast':'陰天','Cloudy':'多雲','Light rain':'小雨','Moderate rain':'中雨','Heavy rain':'大雨','Light drizzle':'微雨','Mist':'薄霧','Fog':'有霧'};
+function setRainAlert(rn){
+  var n=Number(rn),wb=$('wb');
+  if(!isNaN(n)&&n>=50)wb.classList.add('alert-rain');else wb.classList.remove('alert-rain');
+}
 function getW(){
   $('ws').textContent='SYNC...';
   fetch('https://api.open-meteo.com/v1/forecast?latitude=22.9999&longitude=120.2269¤t=temperature_2m,relative_humidity_2m,weather_code&daily=precipitation_probability_max&forecast_days=1&timezone=Asia%2FTaipei')
@@ -170,8 +230,7 @@ function getW(){
   .then(function(d){
     var c=d.current,rn=(d.daily&&d.daily.precipitation_probability_max)?d.daily.precipitation_probability_max[0]:'--';
     $('tp').textContent=Number(c.temperature_2m).toFixed(1)+'°C';
-    $('hm').textContent=c.relative_humidity_2m+'%';
-    $('rn').textContent=rn+'%';
+    $('hm').textContent=c.relative_humidity_2m+'%';$('rn').textContent=rn+'%';setRainAlert(rn);
     $('wd').textContent=wm[c.weather_code]||'多雲';$('ws').textContent='LIVE';
   }).catch(function(){
     fetch('https://wttr.in/Tainan?format=j1&lang=zh-tw').then(function(r){return r.json()}).then(function(d){
@@ -181,36 +240,42 @@ function getW(){
       var raw=(c.weatherDesc&&c.weatherDesc[0])?c.weatherDesc[0].value:'';
       var zh=(c['lang_zh-tw']&&c['lang_zh-tw'][0]&&c['lang_zh-tw'][0].value)||enZh[raw]||raw||'台南氣象';
       $('tp').textContent=Number(c.temp_C).toFixed(1)+'°C';
-      $('hm').textContent=c.humidity+'%';
-      $('rn').textContent=rn+'%';
+      $('hm').textContent=c.humidity+'%';$('rn').textContent=rn+'%';setRainAlert(rn);
       $('wd').textContent=zh;$('ws').textContent='LIVE-B';
     }).catch(function(){$('wd').textContent='離線';$('ws').textContent='OFFLINE'});
   });
 }
 function paintQ(id,obj,dec){
-  var el=$(id);
-  if(!el||!obj)return;
+  var el=$(id);if(!el||!obj)return;
   var p=Number(obj.price),c=Number(obj.pct),sg=c>=0?'+':'';
   var ps=dec?p.toFixed(dec):Math.round(p).toLocaleString();
   var cls=c>0?'up':(c<0?'dn':'fl');
   el.innerHTML='<span class="sp">'+ps+'</span><span class="sc '+cls+'">'+sg+c.toFixed(2)+'%</span>';
+}
+function fmtChip(v){
+  var n=Number(v),sg=n>0?'+':'',cls=n>0?'up':(n<0?'dn':'fl');
+  return '<b class="'+cls+'">'+sg+n.toFixed(0)+'</b>';
 }
 function getS(){
   fetch('./market.json?t='+Date.now())
   .then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(d){
     var q=d.quotes||{};
-    paintQ('q_tw',q.tw,0);
-    paintQ('q_fx',q.fx,2);
-    paintQ('q_etf50',q.etf50,2);
-    paintQ('q_etf878',q.etf878,2);
-    paintQ('q_tsm',q.tsm,0);
-    paintQ('q_ixic',q.ixic,0);
-    paintQ('q_spx',q.spx,0);
-    paintQ('q_sox',q.sox,0);
-    paintQ('q_spcx',q.spcx,2);
-    paintQ('q_nvda',q.nvda,2);
-    paintQ('q_intc',q.intc,2);
+    paintQ('q_tw',q.tw,0);paintQ('q_fx',q.fx,2);paintQ('q_etf50',q.etf50,2);
+    paintQ('q_etf878',q.etf878,2);paintQ('q_tsm',q.tsm,0);
+    paintQ('q_ixic',q.ixic,0);paintQ('q_spx',q.spx,0);paintQ('q_sox',q.sox,0);
+    paintQ('q_spcx',q.spcx,2);paintQ('q_nvda',q.nvda,2);paintQ('q_intc',q.intc,2);
+    if(d.chips){
+      var ch=d.chips;
+      $('chips_bar').innerHTML='<span>法人('+ch.date+')</span><span>外'+fmtChip(ch.fg)+'</span><span>投'+fmtChip(ch.tr)+'</span><span>自'+fmtChip(ch.dl)+'</span><span>合'+fmtChip(ch.tot)+'</span>';
+    }
+    var mb=$('mb');mb.classList.remove('alert-up','alert-dn');
+    var chk=[q.tw,q.ixic,q.spx];
+    for(var i=0;i<chk.length;i++){
+      if(chk[i]&&Math.abs(Number(chk[i].pct))>=1.5){
+        mb.classList.add(Number(chk[i].pct)>0?'alert-up':'alert-dn');break;
+      }
+    }
     $('ms').textContent=d.updated_at||'LIVE';
   }).catch(function(){$('ms').textContent='等待 Actions'});
 }
@@ -218,7 +283,10 @@ setInterval(function(){
   var dx=Math.floor(Math.random()*5)-2,dy=Math.floor(Math.random()*5)-2;
   $('root').style.transform='translate('+dx+'px,'+dy+'px)';
 },60000);
-tick();setInterval(tick,1000);getW();setInterval(getW,900000);getS();setInterval(getS,60000);
+var hrNow=new Date().getHours();showPage((hrNow>=21||hrNow<7)?1:0);
+applyDim();setInterval(applyDim,60000);
+tick();setInterval(tick,1000);getW();setInterval(getW,900000);
+getS();setInterval(getS,60000);resetCarousel();
 </script>
 </body>
 </html>
