@@ -170,44 +170,60 @@ jobs:
           except Exception as e:
               print("TWSE BFI82U err:", e)
 
-          # 5. 台南即時 AQI (優先：環境部官方測站，備援：Open-Meteo)
+          # 5. 台南即時 AQI (優先：中研院 LASS 環保署測站鏡像，備援：Open-Meteo)
+          def pm25_to_aqi(pm):
+              pm = max(0.0, round(float(pm), 1))
+              bps = [
+                  (0.0, 12.0, 0, 50), (12.1, 35.4, 51, 100),
+                  (35.5, 55.4, 101, 150), (55.5, 150.4, 151, 200),
+                  (150.5, 250.4, 201, 300), (250.5, 500.4, 301, 500)
+              ]
+              for clo, chi, ilo, ihi in bps:
+                  if pm <= chi:
+                      return int(round((ihi - ilo) / (chi - clo) * (pm - clo) + ilo))
+              return 500
+
           aqi_val = None
           ctx = ssl._create_unverified_context()
           try:
               req = urllib.request.Request(
-                  "https://data.gov.tw/api/v2/rest/dataset/40448",
+                  "https://pm25.lass-net.org/data/last-all-epa.json",
                   headers={"User-Agent": "Mozilla/5.0"}
               )
-              with urllib.request.urlopen(req, timeout=15, context=ctx) as r:
-                  meta = json.loads(r.read().decode("utf-8"))
-              dists = meta.get("result", {}).get("distribution", [])
-              json_url = next((x.get("resourceDownloadUrl") for x in dists if str(x.get("resourceFormat", "")).upper() == "JSON" and x.get("resourceDownloadUrl")), None)
-              if json_url:
-                  req2 = urllib.request.Request(json_url, headers={"User-Agent": "Mozilla/5.0"})
-                  with urllib.request.urlopen(req2, timeout=20, context=ctx) as r2:
-                      raw = json.loads(r2.read().decode("utf-8"))
-                  rows = raw if isinstance(raw, list) else raw.get("records", [])
-                  for target in ("臺南", "安南", "善化", "新營"):
-                      for row in rows:
-                          if row.get("sitename") == target and str(row.get("aqi", "")).isdigit():
-                              aqi_val = int(row["aqi"])
+              with urllib.request.urlopen(req, timeout=20, context=ctx) as r:
+                  feeds = json.loads(r.read().decode("utf-8")).get("feeds", [])
+              for target in ("臺南", "台南", "安南", "善化", "新營"):
+                  for fd in feeds:
+                      sname = str(fd.get("SiteName") or fd.get("sitename") or "")
+                      if target in sname:
+                          if fd.get("AQI") is not None and str(fd.get("AQI")).isdigit():
+                              aqi_val = int(fd["AQI"])
                               break
-                      if aqi_val is not None:
-                          break
+                          elif fd.get("s_d0") is not None:
+                              aqi_val = pm25_to_aqi(fd["s_d0"])
+                              break
+                  if aqi_val is not None:
+                      break
           except Exception as e:
-              print("MOENV AQI err:", e)
+              print("LASS EPA err:", e)
 
           if aqi_val is None:
               try:
                   req = urllib.request.Request(
-                      "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.9999&longitude=120.2269¤t=us_aqi&timezone=Asia%2FTaipei",
+                      "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.9999&longitude=120.2269¤t=us_aqi,pm2_5&hourly=us_aqi&forecast_days=1&timezone=Asia%2FTaipei",
                       headers={"User-Agent": "Mozilla/5.0"}
                   )
                   with urllib.request.urlopen(req, timeout=15) as r:
                       aq_data = json.loads(r.read().decode("utf-8"))
-                  v = aq_data.get("current", {}).get("us_aqi")
-                  if v is not None:
-                      aqi_val = int(round(float(v)))
+                  cur = aq_data.get("current") or {}
+                  if cur.get("us_aqi") is not None:
+                      aqi_val = int(round(float(cur["us_aqi"])))
+                  elif cur.get("pm2_5") is not None:
+                      aqi_val = pm25_to_aqi(cur["pm2_5"])
+                  else:
+                      hrs = [x for x in (aq_data.get("hourly", {}).get("us_aqi") or []) if x is not None]
+                      if hrs:
+                          aqi_val = int(round(float(hrs[-1])))
               except Exception as e:
                   print("Open-Meteo AQI err:", e)
 
