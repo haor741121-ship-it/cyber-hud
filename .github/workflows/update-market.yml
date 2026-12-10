@@ -18,7 +18,7 @@ jobs:
       - name: Fetch Quotes, Futures, Sparklines, Chips & AQI
         run: |
           python3 - << 'EOF'
-          import json, os, urllib.request, urllib.parse
+          import json, os, ssl, urllib.request, urllib.parse
           from datetime import datetime, timezone, timedelta
 
           tw_now = datetime.now(timezone(timedelta(hours=8)))
@@ -170,19 +170,49 @@ jobs:
           except Exception as e:
               print("TWSE BFI82U err:", e)
 
-          # 5. 台南即時 AQI
+          # 5. 台南即時 AQI (優先：環境部官方測站，備援：Open-Meteo)
+          aqi_val = None
+          ctx = ssl._create_unverified_context()
           try:
               req = urllib.request.Request(
-                  "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.9999&longitude=120.2269¤t=us_aqi&timezone=Asia%2FTaipei",
+                  "https://data.gov.tw/api/v2/rest/dataset/40448",
                   headers={"User-Agent": "Mozilla/5.0"}
               )
-              with urllib.request.urlopen(req, timeout=15) as r:
-                  aq_data = json.loads(r.read().decode("utf-8"))
-              v = aq_data.get("current", {}).get("us_aqi")
-              if v is not None:
-                  out["aqi"] = int(round(float(v)))
+              with urllib.request.urlopen(req, timeout=15, context=ctx) as r:
+                  meta = json.loads(r.read().decode("utf-8"))
+              dists = meta.get("result", {}).get("distribution", [])
+              json_url = next((x.get("resourceDownloadUrl") for x in dists if str(x.get("resourceFormat", "")).upper() == "JSON" and x.get("resourceDownloadUrl")), None)
+              if json_url:
+                  req2 = urllib.request.Request(json_url, headers={"User-Agent": "Mozilla/5.0"})
+                  with urllib.request.urlopen(req2, timeout=20, context=ctx) as r2:
+                      raw = json.loads(r2.read().decode("utf-8"))
+                  rows = raw if isinstance(raw, list) else raw.get("records", [])
+                  for target in ("臺南", "安南", "善化", "新營"):
+                      for row in rows:
+                          if row.get("sitename") == target and str(row.get("aqi", "")).isdigit():
+                              aqi_val = int(row["aqi"])
+                              break
+                      if aqi_val is not None:
+                          break
           except Exception as e:
-              print("AQI err:", e)
+              print("MOENV AQI err:", e)
+
+          if aqi_val is None:
+              try:
+                  req = urllib.request.Request(
+                      "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.9999&longitude=120.2269¤t=us_aqi&timezone=Asia%2FTaipei",
+                      headers={"User-Agent": "Mozilla/5.0"}
+                  )
+                  with urllib.request.urlopen(req, timeout=15) as r:
+                      aq_data = json.loads(r.read().decode("utf-8"))
+                  v = aq_data.get("current", {}).get("us_aqi")
+                  if v is not None:
+                      aqi_val = int(round(float(v)))
+              except Exception as e:
+                  print("Open-Meteo AQI err:", e)
+
+          if aqi_val is not None:
+              out["aqi"] = aqi_val
 
           with open("market.json", "w", encoding="utf-8") as f:
               json.dump(out, f, ensure_ascii=False, indent=2)
