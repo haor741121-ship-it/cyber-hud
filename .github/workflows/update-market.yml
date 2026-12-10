@@ -14,24 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch Quotes & TWSE Chips
+      - name: Fetch Quotes, Futures, Sparklines & Chips
         run: |
           python3 - << 'EOF'
           import json, os, urllib.request, urllib.parse
           from datetime import datetime, timezone, timedelta
 
-          prev_chips = None
+          tw_now = datetime.now(timezone(timedelta(hours=8)))
+          prev_data = {}
           if os.path.exists("market.json"):
               try:
                   with open("market.json", "r", encoding="utf-8") as f:
-                      prev_chips = json.load(f).get("chips")
+                      prev_data = json.load(f)
               except Exception:
                   pass
 
           out = {
-              "updated_at": datetime.now(timezone(timedelta(hours=8))).strftime("%m/%d %H:%M"),
+              "updated_at": tw_now.strftime("%m/%d %H:%M"),
               "quotes": {},
-              "chips": prev_chips
+              "chips": prev_data.get("chips")
           }
 
           def fetch_yahoo(sym):
@@ -46,25 +47,28 @@ jobs:
                       price = float(meta["regularMarketPrice"])
                       ts = res.get("timestamp") or []
                       closes = (res.get("indicators", {}).get("quote", [{}])[0].get("close")) or []
-                      pairs = [(t, c) for t, c in zip(ts, closes) if c is not None]
+                      pairs = [(t, float(c)) for t, c in zip(ts, closes) if c is not None]
                       gmtoff = int(meta.get("gmtoffset", 0))
                       rmt = int(meta.get("regularMarketTime", 0))
                       tz = timezone(timedelta(seconds=gmtoff))
                       cur_day = datetime.fromtimestamp(rmt, tz).date() if rmt else None
                       prev = None
                       if len(pairs) >= 2 and cur_day and datetime.fromtimestamp(pairs[-1][0], tz).date() == cur_day:
-                          prev = float(pairs[-2][1])
+                          prev = pairs[-2][1]
                       elif len(pairs) >= 1 and cur_day and datetime.fromtimestamp(pairs[-1][0], tz).date() != cur_day:
-                          prev = float(pairs[-1][1])
+                          prev = pairs[-1][1]
                       if not prev:
                           prev = float(meta.get("previousClose") or meta.get("chartPreviousClose") or price)
                       pct = ((price - prev) / prev * 100.0) if prev else 0.0
-                      return {"price": round(price, 2), "pct": round(pct, 2)}
+                      spark = [round(c, 2) for _, c in pairs[-5:]]
+                      if spark and abs(spark[-1] - price) > 1e-6:
+                          spark[-1] = round(price, 2)
+                      return {"price": round(price, 2), "pct": round(pct, 2), "spark": spark}
                   except Exception as e:
                       print(f"Yahoo {sym} err:", e)
               return None
 
-          # 1. 台股與匯率 (鉅亨網)
+          # 1. 台股與匯率 (鉅亨網精準報價)
           cnyes_map = {
               "TWS:TSE01:INDEX": "tw",
               "FX:USDTWD:SPOT": "fx",
@@ -86,7 +90,7 @@ jobs:
           except Exception as e:
               print("Cnyes err:", e)
 
-          # 2. 台股備援 + 美股 6 檔
+          # 2. Yahoo 補齊美股 6 檔 + 幫台股掛上 5 日迷你走勢線
           yahoo_targets = {
               "tw": "^TWII", "fx": "TWD=X", "etf50": "0050.TW",
               "etf878": "00878.TW", "tsm": "2330.TW",
@@ -94,12 +98,50 @@ jobs:
               "spcx": "SPCX", "nvda": "NVDA", "intc": "INTC"
           }
           for key, sym in yahoo_targets.items():
-              if key not in out["quotes"]:
-                  q = fetch_yahoo(sym)
-                  if q:
+              q = fetch_yahoo(sym)
+              if q:
+                  if key in out["quotes"]:
+                      out["quotes"][key]["spark"] = q.get("spark", [])
+                  else:
                       out["quotes"][key] = q
 
-          # 3. 證交所三大法人買賣超 (單位: 億元)
+          # 3. 台指期近月 (日盤/夜盤自動切換)
+          hr = tw_now.hour
+          m_order = ["1", "0"] if (hr >= 15 or hr < 8) else ["0", "1"]
+          for mtype in m_order:
+              try:
+                  payload = json.dumps({
+                      "MarketType": mtype, "SymbolType": "F", "KindID": "1",
+                      "CID": "TXF", "ExpireMonth": "", "RowSize": "全部",
+                      "PageNo": "", "SortColumn": "", "AscDesc": "A"
+                  }).encode("utf-8")
+                  req = urllib.request.Request(
+                      "https://mis.taifex.com.tw/futures/api/getQuoteList",
+                      data=payload,
+                      headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"}
+                  )
+                  with urllib.request.urlopen(req, timeout=15) as r:
+                      ql = json.loads(r.read().decode("utf-8")).get("RtData", {}).get("QuoteList", [])
+                  for row in ql:
+                      sym = row.get("SymbolID", "")
+                      lp = row.get("CLastPrice", "")
+                      if sym.startswith("TXF") and "/" not in sym and lp not in ("", "-", None):
+                          p = float(lp)
+                          pct = float(row.get("CDiffRate") or 0.0)
+                          out["quotes"]["txf"] = {
+                              "price": round(p, 0),
+                              "pct": round(pct, 2),
+                              "tag": "夜" if mtype == "1" else "日"
+                          }
+                          break
+                  if "txf" in out["quotes"]:
+                      break
+              except Exception as e:
+                  print(f"TAIFEX mtype={mtype} err:", e)
+          if "txf" not in out["quotes"] and prev_data.get("quotes", {}).get("txf"):
+              out["quotes"]["txf"] = prev_data["quotes"]["txf"]
+
+          # 4. 證交所三大法人買賣超 (億元)
           try:
               req = urllib.request.Request(
                   "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json",
@@ -120,10 +162,8 @@ jobs:
                   dt_fmt = f"{dt[4:6]}/{dt[6:8]}" if len(dt) == 8 else ""
                   out["chips"] = {
                       "date": dt_fmt,
-                      "fg": round(fg / 1e8, 1),
-                      "tr": round(tr / 1e8, 1),
-                      "dl": round(dl / 1e8, 1),
-                      "tot": round(tot / 1e8, 1)
+                      "fg": round(fg / 1e8, 1), "tr": round(tr / 1e8, 1),
+                      "dl": round(dl / 1e8, 1), "tot": round(tot / 1e8, 1)
                   }
           except Exception as e:
               print("TWSE BFI82U err:", e)
@@ -136,4 +176,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add market.json
-          git diff --cached --quiet || (git commit -m "chore: update market quotes and chips" && git push)
+          git diff --cached --quiet || (git commit -m "chore: update market quotes" && git push)
