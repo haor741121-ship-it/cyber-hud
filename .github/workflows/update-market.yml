@@ -2,7 +2,8 @@ name: Update Market Data
 
 on:
   schedule:
-    - cron: '*/5 * * * 1-6'
+    - cron: '*/5 1-6 * * 1-5'
+    - cron: '*/5 13-22 * * 1-5'
   workflow_dispatch:
 
 permissions:
@@ -13,15 +14,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch TW & US Quotes
+      - name: Fetch Quotes & TWSE Chips
         run: |
           python3 - << 'EOF'
-          import json, urllib.request, urllib.parse
+          import json, os, urllib.request, urllib.parse
           from datetime import datetime, timezone, timedelta
+
+          prev_chips = None
+          if os.path.exists("market.json"):
+              try:
+                  with open("market.json", "r", encoding="utf-8") as f:
+                      prev_chips = json.load(f).get("chips")
+              except Exception:
+                  pass
 
           out = {
               "updated_at": datetime.now(timezone(timedelta(hours=8))).strftime("%m/%d %H:%M"),
-              "quotes": {}
+              "quotes": {},
+              "chips": prev_chips
           }
 
           def fetch_yahoo(sym):
@@ -51,10 +61,10 @@ jobs:
                       pct = ((price - prev) / prev * 100.0) if prev else 0.0
                       return {"price": round(price, 2), "pct": round(pct, 2)}
                   except Exception as e:
-                      print(f"Yahoo {sym} ({host}) err:", e)
+                      print(f"Yahoo {sym} err:", e)
               return None
 
-          # 1. 台股與匯率優先抓鉅亨網 (精準即時/收盤)
+          # 1. 台股與匯率 (鉅亨網)
           cnyes_map = {
               "TWS:TSE01:INDEX": "tw",
               "FX:USDTWD:SPOT": "fx",
@@ -76,25 +86,47 @@ jobs:
           except Exception as e:
               print("Cnyes err:", e)
 
-          # 2. 台股缺漏備援 + 美股 6 檔 (Yahoo 5日K精算昨收)
+          # 2. 台股備援 + 美股 6 檔
           yahoo_targets = {
-              "tw": "^TWII",
-              "fx": "TWD=X",
-              "etf50": "0050.TW",
-              "etf878": "00878.TW",
-              "tsm": "2330.TW",
-              "ixic": "^IXIC",
-              "spx": "^GSPC",
-              "sox": "^SOX",
-              "spcx": "SPCX",
-              "nvda": "NVDA",
-              "intc": "INTC"
+              "tw": "^TWII", "fx": "TWD=X", "etf50": "0050.TW",
+              "etf878": "00878.TW", "tsm": "2330.TW",
+              "ixic": "^IXIC", "spx": "^GSPC", "sox": "^SOX",
+              "spcx": "SPCX", "nvda": "NVDA", "intc": "INTC"
           }
           for key, sym in yahoo_targets.items():
               if key not in out["quotes"]:
                   q = fetch_yahoo(sym)
                   if q:
                       out["quotes"][key] = q
+
+          # 3. 證交所三大法人買賣超 (單位: 億元)
+          try:
+              req = urllib.request.Request(
+                  "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json",
+                  headers={"User-Agent": "Mozilla/5.0"}
+              )
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  bfi = json.loads(r.read().decode("utf-8"))
+              if bfi.get("stat") == "OK" and bfi.get("data"):
+                  def num(s): return float(str(s).replace(",", "").strip())
+                  fg, tr, dl, tot = 0.0, 0.0, 0.0, 0.0
+                  for row in bfi["data"]:
+                      name, diff = row[0], num(row[3])
+                      if "外資及陸資(不含" in name: fg = diff
+                      elif "投信" in name: tr = diff
+                      elif "自營商" in name: dl += diff
+                      elif "合計" in name: tot = diff
+                  dt = str(bfi.get("date", ""))
+                  dt_fmt = f"{dt[4:6]}/{dt[6:8]}" if len(dt) == 8 else ""
+                  out["chips"] = {
+                      "date": dt_fmt,
+                      "fg": round(fg / 1e8, 1),
+                      "tr": round(tr / 1e8, 1),
+                      "dl": round(dl / 1e8, 1),
+                      "tot": round(tot / 1e8, 1)
+                  }
+          except Exception as e:
+              print("TWSE BFI82U err:", e)
 
           with open("market.json", "w", encoding="utf-8") as f:
               json.dump(out, f, ensure_ascii=False, indent=2)
@@ -104,4 +136,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add market.json
-          git diff --cached --quiet || (git commit -m "chore: update market quotes" && git push)
+          git diff --cached --quiet || (git commit -m "chore: update market quotes and chips" && git push)
