@@ -75,7 +75,6 @@ html,body{width:100%;height:100%;background:#000;color:var(--a);font-family:'Jet
 .chips span{color:var(--m)}.chips b{font-family:'Orbitron',monospace;margin-left:2px}
 .mfoot{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:var(--a);border-top:1px dashed rgba(255,159,26,.25);padding-top:3px;white-space:nowrap}
 .mfoot .hint{color:var(--m)}
-/* 劇院模式 & 深夜極深護屏 */
 body.cinema .top,body.cinema .bot,body.cinema .wbox,body.cinema .right,body.cinema .lbl,body.cinema .pw,
 body.sleep .top,body.sleep .bot,body.sleep .wbox,body.sleep .right,body.sleep .lbl,body.sleep .pw{display:none}
 body.cinema .main,body.sleep .main{padding:0}
@@ -153,7 +152,7 @@ body.sleep #sc,body.sleep #ap{opacity:.18}
       </section>
     </aside>
   </main>
-  <footer class="bot"><span>TAP: DIM // DOUBLE TAP: CINEMA // 01:30 SLEEP</span><span>V3.7 ULTIMATE+</span></footer>
+  <footer class="bot"><span>TAP: DIM // DOUBLE TAP: CINEMA // 01:30 SLEEP</span><span>V3.7.1 AQI-FIX</span></footer>
 </div>
 <script>
 // === 自訂行程倒數 (直接改這裡的名稱與日期) ===
@@ -165,8 +164,8 @@ var h24=true,dimMode=0,curPg=0,pgTimer=null,twSt={t:'--',o:false},usSt={t:'--',o
 var tapT=null,lastTap=0;
 function applyDim(){
   var n=new Date(),mins=n.getHours()*60+n.getMinutes();
-  var isSleep=(mins>=90&&mins<390); // 01:30 - 06:30 極深護屏
-  var isNight=(mins>=1320||mins<420); // 22:00 - 07:00 夜間柔光
+  var isSleep=(mins>=90&&mins<390);
+  var isNight=(mins>=1320||mins<420);
   var op=0,lbl='';
   if(dimMode===0){
     if(isSleep){document.body.classList.add('sleep');op=0.75;lbl='SLEEP'}
@@ -210,7 +209,7 @@ document.body.onclick=function(e){
   tapT=setTimeout(function(){
     if(document.body.classList.contains('cinema'))return;
     if(tgt.closest&&tgt.closest('#ct')){h24=!h24;tick();return}
-    if(tgt.closest&&tgt.closest('#wb')){getW();return}
+    if(tgt.closest&&tgt.closest('#wb')){getW();getS();return}
     if(tgt.closest&&tgt.closest('#mb')){showPage(curPg+1,true);resetCarousel();getS();return}
     dimMode=(dimMode+1)%4;applyDim();
   },320);
@@ -226,11 +225,9 @@ function tick(){
   $('sc').textContent=p2(n.getSeconds());
   var pc=((n.getHours()*3600+n.getMinutes()*60+n.getSeconds())/864).toFixed(1)+'%';
   $('bar').style.width=pc;$('pct').textContent=pc;
-  // 行程倒數
   var td=new Date(EVT_DATE+'T00:00:00+08:00');
   var days=Math.ceil((td-n)/86400000);
   $('evt').textContent=days>0?(EVT_NAME+' D-'+days):(days===0?(EVT_NAME+' TODAY'):(EVT_NAME+' +'+(Math.abs(days))));
-  // 盤勢狀態
   if(d===0||d===6)twSt={t:'休市',o:false};
   else if(m>=540&&m<=810)twSt={t:'盤中',o:true};
   else twSt={t:'收盤',o:false};
@@ -259,14 +256,17 @@ function setRainAlert(rn){
   var n=Number(rn),wb=$('wb');
   if(!isNaN(n)&&n>=50)wb.classList.add('alert-rain');else wb.classList.remove('alert-rain');
 }
+function paintAQI(v){
+  if(v==null)return;
+  var n=Math.round(Number(v));if(isNaN(n))return;
+  var el=$('aq');el.textContent=n;
+  el.className=n<=50?'aqi-g':(n<=100?'aqi-y':(n<=150?'aqi-o':'aqi-r'));
+}
 function getAQI(){
   fetch('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=22.9999&longitude=120.2269¤t=us_aqi&timezone=Asia%2FTaipei')
   .then(function(r){if(!r.ok)throw 0;return r.json()})
-  .then(function(d){
-    var v=d.current&&d.current.us_aqi;if(v==null)return;
-    var el=$('aq');el.textContent=v;
-    el.className=v<=50?'aqi-g':(v<=100?'aqi-y':(v<=150?'aqi-o':'aqi-r'));
-  }).catch(function(){});
+  .then(function(d){paintAQI(d.current&&d.current.us_aqi)})
+  .catch(function(){});
 }
 function getW(){
   $('ws').textContent='SYNC...';getAQI();
@@ -316,6 +316,7 @@ function getS(){
   fetch('./market.json?t='+Date.now())
   .then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(d){
+    if(d.aqi!=null)paintAQI(d.aqi);
     var q=d.quotes||{};
     paintQ('q_tw','sk_tw',q.tw,0);
     if(q.txf){paintQ('q_txf',null,q.txf,0);$('txf_t').textContent=q.txf.tag||'期'}
