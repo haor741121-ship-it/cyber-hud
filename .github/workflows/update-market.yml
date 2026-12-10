@@ -30,11 +30,15 @@ jobs:
               except Exception:
                   pass
 
+          prev_aqi = prev_data.get("aqi")
+          if isinstance(prev_aqi, (int, float)) and prev_aqi <= 0:
+              prev_aqi = None
+
           out = {
               "updated_at": tw_now.strftime("%m/%d %H:%M"),
               "quotes": {},
               "chips": prev_data.get("chips"),
-              "aqi": prev_data.get("aqi")
+              "aqi": prev_aqi
           }
 
           def fetch_yahoo(sym):
@@ -170,7 +174,7 @@ jobs:
           except Exception as e:
               print("TWSE BFI82U err:", e)
 
-          # 5. 台南即時 AQI (三來源備援：LASS 環保署測站 → LASS 台南空氣盒子 → Open-Meteo)
+          # 5. 台南即時 AQI (嚴格過濾 <= 0 異常值)
           def pm25_to_aqi(pm):
               pm = max(0.0, round(float(pm), 1))
               bps = [
@@ -186,7 +190,7 @@ jobs:
           aqi_val, aqi_src, aqi_errs = None, None, []
           ctx = ssl._create_unverified_context()
 
-          # 來源 A：中研院 LASS 環保署官方測站 (修正讀取 PM2_5 / AQI)
+          # 來源 A：LASS 環保署測站 (只收 > 0 的有效數值)
           try:
               req = urllib.request.Request(
                   "https://pm25.lass-net.org/data/last-all-epa.json",
@@ -202,9 +206,11 @@ jobs:
                               v = fd.get(k)
                               if v is not None and str(v).strip() not in ("", "-", "ND"):
                                   try:
-                                      aqi_val = int(round(float(v)))
-                                      aqi_src = f"EPA:{sname}"
-                                      break
+                                      fv = float(v)
+                                      if 0 < fv <= 500:
+                                          aqi_val = int(round(fv))
+                                          aqi_src = f"EPA:{sname}"
+                                          break
                                   except Exception:
                                       pass
                           if aqi_val is not None:
@@ -213,21 +219,21 @@ jobs:
                               v = fd.get(k)
                               if v is not None and str(v).strip() not in ("", "-", "ND"):
                                   try:
-                                      aqi_val = pm25_to_aqi(float(v))
-                                      aqi_src = f"EPA-PM25:{sname}"
-                                      break
+                                      fv = float(v)
+                                      if 0 < fv <= 500:
+                                          aqi_val = pm25_to_aqi(fv)
+                                          aqi_src = f"EPA-PM25:{sname}"
+                                          break
                                   except Exception:
                                       pass
                           if aqi_val is not None:
                               break
                   if aqi_val is not None:
                       break
-              if aqi_val is None:
-                  aqi_errs.append(f"EPA_no_match(n={len(feeds)})")
           except Exception as e:
               aqi_errs.append(f"EPA:{e}")
 
-          # 來源 B：中研院 LASS AirBox 台南區域感測器中位數
+          # 來源 B：LASS AirBox 台南區域感測器中位數 (只收 > 0)
           if aqi_val is None:
               try:
                   req = urllib.request.Request(
@@ -240,18 +246,16 @@ jobs:
                   for fd in feeds:
                       lat, lon, pm = fd.get("gps_lat"), fd.get("gps_lon"), fd.get("s_d0")
                       if lat is not None and lon is not None and pm is not None:
-                          if 22.94 <= float(lat) <= 23.06 and 120.16 <= float(lon) <= 120.28 and 0 <= float(pm) <= 500:
+                          if 22.94 <= float(lat) <= 23.06 and 120.16 <= float(lon) <= 120.28 and 0 < float(pm) <= 500:
                               vals.append(float(pm))
                   if vals:
                       vals.sort()
                       aqi_val = pm25_to_aqi(vals[len(vals) // 2])
                       aqi_src = f"AirBox({len(vals)})"
-                  else:
-                      aqi_errs.append("AirBox_empty")
               except Exception as e:
                   aqi_errs.append(f"AirBox:{e}")
 
-          # 來源 C：Open-Meteo 備援
+          # 來源 C：Open-Meteo 備援 (只收 > 0)
           if aqi_val is None:
               try:
                   req = urllib.request.Request(
@@ -260,10 +264,10 @@ jobs:
                   )
                   with urllib.request.urlopen(req, timeout=15) as r:
                       cur = json.loads(r.read().decode("utf-8")).get("current") or {}
-                  if cur.get("us_aqi") is not None:
+                  if cur.get("us_aqi") is not None and float(cur["us_aqi"]) > 0:
                       aqi_val = int(round(float(cur["us_aqi"])))
                       aqi_src = "OpenMeteo"
-                  elif cur.get("pm2_5") is not None:
+                  elif cur.get("pm2_5") is not None and float(cur["pm2_5"]) > 0:
                       aqi_val = pm25_to_aqi(cur["pm2_5"])
                       aqi_src = "OpenMeteo-PM25"
               except Exception as e:
@@ -272,7 +276,7 @@ jobs:
           if aqi_val is not None:
               out["aqi"] = aqi_val
               out["aqi_src"] = aqi_src
-          else:
+          elif aqi_errs:
               out["aqi_err"] = " | ".join(aqi_errs)
 
           with open("market.json", "w", encoding="utf-8") as f:
